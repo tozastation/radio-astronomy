@@ -116,7 +116,8 @@ async fn main() -> Result<()> {
         .unwrap_or(9100);
     let update_interval_sec: u64 = std::env::var("UPDATE_INTERVAL_SEC")
         .unwrap_or_else(|_| "2".to_string())
-        .parse()
+        .parse::<f64>()
+        .map(|v| v.round().max(1.0) as u64)
         .unwrap_or(2);
     let spool_dir = PathBuf::from(std::env::var("SPOOL_DIR").unwrap_or_else(|_| "/tmp/spool".to_string()));
     let min_meteor_el_deg: f64 = std::env::var("MIN_MAX_EL_METEOR_DEG")
@@ -225,14 +226,21 @@ async fn main() -> Result<()> {
                     match predictor.calculate_position(sat.name, &sat.line1, &sat.line2, sat.freq_hz, now_utc) {
                         Ok(pos) => {
                             if predictor.is_in_view(pos.elevation_deg, pos.azimuth_deg) {
-                                let est_max = predictor
-                                    .estimate_active_pass_max_el(sat.name, &sat.line1, &sat.line2, sat.freq_hz, now_utc)
-                                    .unwrap_or(pos.elevation_deg);
-                                if OrbitPredictor::is_qualifying_pass(sat.name, est_max, min_meteor_el_deg, min_default_el_deg) {
+                                // 既に追尾・録音中の衛星は視界外 (LOS) になるまで途中足切りしない (チャタリング防止)
+                                let is_already_tracking =
+                                    pass_in_progress && active_satellite.as_deref() == Some(sat.name);
+                                if is_already_tracking {
                                     visible_candidates.push((sat, pos));
                                 } else {
-                                    // 足切り (Pass Gating)
-                                    exporter.set_tracking_status(sat.name, false);
+                                    let est_max = predictor
+                                        .estimate_active_pass_max_el(sat.name, &sat.line1, &sat.line2, sat.freq_hz, now_utc)
+                                        .unwrap_or(pos.elevation_deg);
+                                    if OrbitPredictor::is_qualifying_pass(sat.name, est_max, min_meteor_el_deg, min_default_el_deg) {
+                                        visible_candidates.push((sat, pos));
+                                    } else {
+                                        // 足切り (Pass Gating)
+                                        exporter.set_tracking_status(sat.name, false);
+                                    }
                                 }
                             } else {
                                 exporter.set_tracking_status(sat.name, false);

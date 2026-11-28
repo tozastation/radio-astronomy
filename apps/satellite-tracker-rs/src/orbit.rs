@@ -108,11 +108,16 @@ impl OrbitPredictor {
         let constants = Constants::from_elements(&elements)
             .map_err(|e| anyhow!("SGP4初期化失敗: {:?}", e))?;
 
-        // now 前後 [-10分, +20分] を 10秒刻みで走査し、is_in_view の最大仰角を探索
+        // UTC エポック基準の固定グリッド (5秒刻み) で now 前後 [-10分, +20分] を走査し、
+        // メインループのティック位相ズレによる最大仰角チャタリングを防止する
         let mut max_el = -90.0f64;
-        let step_sec = 10i64;
-        for i in -60..=120 {
-            let t = now + Duration::seconds(i * step_sec);
+        let mut best_t: Option<DateTime<Utc>> = None;
+        let coarse_step_sec = 5i64;
+        let aligned_ts = now.timestamp().div_euclid(coarse_step_sec) * coarse_step_sec;
+        let aligned_now = DateTime::<Utc>::from_timestamp(aligned_ts, 0).unwrap_or(now);
+
+        for i in -120..=240 {
+            let t = aligned_now + Duration::seconds(i * coarse_step_sec);
             if let Ok((el, az, _)) = calculate_topo_pos_and_range(
                 &elements,
                 &constants,
@@ -123,6 +128,26 @@ impl OrbitPredictor {
             ) {
                 if self.is_in_view(el, az) && el > max_el {
                     max_el = el;
+                    best_t = Some(t);
+                }
+            }
+        }
+
+        // ピーク周辺 ±5秒を 1秒刻みで精密探索し、視界境界付近の最大仰角を安定算出する
+        if let Some(peak_t) = best_t {
+            for offset_sec in -coarse_step_sec..=coarse_step_sec {
+                let t = peak_t + Duration::seconds(offset_sec);
+                if let Ok((el, az, _)) = calculate_topo_pos_and_range(
+                    &elements,
+                    &constants,
+                    &self.obs_ecef,
+                    self.observer_lat,
+                    self.observer_lon,
+                    t,
+                ) {
+                    if self.is_in_view(el, az) && el > max_el {
+                        max_el = el;
+                    }
                 }
             }
         }
