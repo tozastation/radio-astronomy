@@ -114,3 +114,33 @@ fn test_estimate_active_pass_max_el_finds_peak_across_window() {
         assert!((est_max - next_pass.max_elevation_deg).abs() < 2.0);
     }
 }
+
+#[test]
+fn test_estimate_active_pass_max_el_is_phase_invariant_across_ticks() {
+    let predictor = OrbitPredictor::new(35.6895, 139.6917, 30.0, "NORTH", 10.0);
+    let line1 = "1 25544U 98067A   26294.04791053  .00009575  00000+0  18188-3 0  9996";
+    let line2 = "2 25544  51.6327  37.2623 0006759 289.5321  70.4938 15.48967427591263";
+    let start = Utc.with_ymd_and_hms(2026, 10, 21, 0, 0, 0).unwrap();
+    let next_pass = predictor
+        .get_next_pass("ISS (ZARYA)", line1, line2, 145_825_000.0, start, 24.0, 10)
+        .expect("パス探索が成功すること")
+        .expect("24時間以内にISSパスが存在すること");
+
+    // 2秒刻みのメインループティックを模倣し、10秒間にわたり推定最大仰角が位相ズレで振動しないことを検証
+    let mut estimates = Vec::new();
+    for offset_sec in (0..=10).step_by(2) {
+        let t = next_pass.aos_time + chrono::Duration::seconds(offset_sec);
+        let est = predictor
+            .estimate_active_pass_max_el("ISS (ZARYA)", line1, line2, 145_825_000.0, t)
+            .expect("最大仰角推定が成功すること");
+        estimates.push(est);
+    }
+
+    let min_est = estimates.iter().copied().fold(f64::INFINITY, f64::min);
+    let max_est = estimates.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    assert!(
+        (max_est - min_est) < 1e-6,
+        "2秒ティックごとの推定最大仰角が位相ズレで変動してはならない: estimates={:?}",
+        estimates
+    );
+}
