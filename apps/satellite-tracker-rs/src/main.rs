@@ -16,6 +16,19 @@ use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::signal;
 
+const DEFAULT_UPDATE_INTERVAL_SEC: u64 = 2;
+const MAX_UPDATE_INTERVAL_SEC: f64 = 86_400.0;
+
+/// 更新間隔（秒）の文字列をパースし、非有限値や範囲外値はデフォルト値へフォールバックする
+fn parse_update_interval_sec(raw: &str) -> u64 {
+    raw.trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite() && *v > 0.0 && *v <= MAX_UPDATE_INTERVAL_SEC)
+        .map(|v| v.round().max(1.0) as u64)
+        .unwrap_or(DEFAULT_UPDATE_INTERVAL_SEC)
+}
+
 /// 稼働中の外部 SDR 録音プロセス
 enum ActiveProcess {
     Raw {
@@ -115,10 +128,8 @@ async fn main() -> Result<()> {
         .parse()
         .unwrap_or(9100);
     let update_interval_sec: u64 = std::env::var("UPDATE_INTERVAL_SEC")
-        .unwrap_or_else(|_| "2".to_string())
-        .parse::<f64>()
-        .map(|v| v.round().max(1.0) as u64)
-        .unwrap_or(2);
+        .map(|v| parse_update_interval_sec(&v))
+        .unwrap_or(DEFAULT_UPDATE_INTERVAL_SEC);
     let spool_dir = PathBuf::from(std::env::var("SPOOL_DIR").unwrap_or_else(|_| "/tmp/spool".to_string()));
     let min_meteor_el_deg: f64 = std::env::var("MIN_MAX_EL_METEOR_DEG")
         .unwrap_or_else(|_| "32.0".to_string())
@@ -477,4 +488,30 @@ async fn main() -> Result<()> {
     }
     info!("satellite-tracker-rs shutdown completed successfully.");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_update_interval_sec, DEFAULT_UPDATE_INTERVAL_SEC};
+
+    #[test]
+    fn parse_update_interval_accepts_valid_values() {
+        assert_eq!(parse_update_interval_sec("2"), 2);
+        assert_eq!(parse_update_interval_sec("2.0"), 2);
+        assert_eq!(parse_update_interval_sec("1.6"), 2);
+        assert_eq!(parse_update_interval_sec("0.4"), 1);
+        assert_eq!(parse_update_interval_sec(" 3.2 "), 3);
+        assert_eq!(parse_update_interval_sec("86400"), 86_400);
+    }
+
+    #[test]
+    fn parse_update_interval_falls_back_on_non_finite_or_out_of_range() {
+        for invalid in ["inf", "-inf", "NaN", "0", "-5", "1e30", "86401", "abc", ""] {
+            assert_eq!(
+                parse_update_interval_sec(invalid),
+                DEFAULT_UPDATE_INTERVAL_SEC,
+                "unexpected result for input {invalid:?}"
+            );
+        }
+    }
 }
