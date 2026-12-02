@@ -1,6 +1,6 @@
 ---
-title: 【ベランダ電波観測所 #3】KubeEdgeを活かした衛星電波解析パイプラインの構築
-tags: kubernetes kubeedge SDR
+title: 【ベランダ電波観測所 #3】KubeEdge で衛星電波の自動解析パイプラインを組む
+tags: kubernetes kubeedge SDR Rust KEDA
 author: tozastation
 slide: false
 ---
@@ -9,7 +9,7 @@ slide: false
 こんにちは、戸澤（@tozastation）です！  
 宇宙が好きで、自宅のベランダから個人で電波天文学や人工衛星の観測を行う「ベランダ電波観測所」プロジェクトを進めています。
 
-本プロジェクトは AIアシスタントの Antigravity に相談しながら二人三脚で開発しています。いつも大変お世話になっております。
+本プロジェクトは AI アシスタントの Antigravity に相談しながら二人三脚で開発しています。いつも大変お世話になっております。
 
 ソースコードや Kubernetes マニフェストはすべて GitHub にオープンソースとして公開しています。  
 [tozastation/radio-astronomy (GitHub)](https://github.com/tozastation/radio-astronomy)
@@ -20,7 +20,7 @@ slide: false
 
 これまでの歩みは次のとおりです。
 - 第1弾: [【ベランダ電波観測所 #1】RTL-SDR Blog V4 と WSL2 で電波を受信する](https://qiita.com/tozastation/items/d875aa90dc07ee06ce29)
-- 第2弾: [【ベランダ電波観測所 #2】KubeEdge×SDRで始める衛星電波観測と単一ノード運用の記録](https://qiita.com/tozastation/items/8a1ca95fe3280e19138b)
+- 第2弾: [【ベランダ電波観測所 #2】KubeEdge×SDR で衛星電波を自動追尾する](https://qiita.com/tozastation/items/8a1ca95fe3280e19138b)
 
 第2弾では、手のひらサイズの UMPC（GPD Pocket3: Ubuntu 26.04 LTS）上で k3s（CloudCore）と KubeEdge（EdgeCore）を 1台に同居させ、頭上を通過する人工衛星（ISS や CubeSat 等）の電波を SGP4 軌道予測で自動追尾し、Prometheus と Grafana で可視化するエッジ観測の足場を固めました。
 
@@ -31,7 +31,7 @@ slide: false
    - SGP4 軌道計算、RTL-SDR からの信号受信（2.4MSPS）、FFT ドップラー追尾を Python で行うと、常時約 100MiB のメモリを消費していました。UMPC の限られたリソースでは、GC（ガベージコレクション）による処理の一時停止やバッファ詰まりのリスクが常に伴います。
    - また、屋外設置やバッテリー運用、Raspberry Pi などの小型デバイス運用を見据えると、消費電力や発熱は低ければ低いほど安定稼働の面で有利です。
 2. 録音データ（WAV）によるストレージ容量の圧迫
-   - 衛星が通過するたびに広帯域の音声をそのまま録音すると、数分で数十〜数百 MB に達し、エッジ端末のストレージを圧迫してしまいます。
+   - 衛星が通過するたびに 2.4MSPS（1 秒間に 240 万回サンプリング）の広帯域データをそのまま録音すると、数分で数十〜数百 MB に達してエッジ端末のストレージを圧迫してしまいます。そこで新構成では、対象信号に必要な 48kHz（1 秒間に 4.8 万回）へ約 1/50 に絞り込んで保存する方針に切り替え、CPU 負荷とデータ容量を大幅に抑えました。
 3. エッジで「観測」と「重い信号解析」を同居させる限界
    - 受信した音声からパケットを解析したり、高解像度のスペクトログラム画像を生成する処理は、CPU とメモリ（150〜200MiB）を瞬間的に激しく消費します。観測と解析を同じ場所で同時に動かすと、肝心の電波受信が途切れてしまう原因になります。
 
@@ -39,7 +39,7 @@ slide: false
 そこで、単一端末の中で無理にやりくりするのではなく、「Cloud / Edge 本来の用途に立ち返った、以下のようなアプローチが理想ではないか」と考えました。
 
 - エッジはデータ収集に専念させる: アンテナ直下では最小限のリソースと電力（Rust 3.8MiB、動的なスリープ制御）で観測だけに徹する。
-- 将来の物理分離を見据えたオフロード設計にする: たとえ現在は 1台の UMPC 同居検証（PoC）であっても、将来物理マシンを分けた際に設定変更だけでそのまま成立する疎結合な構成にしておく。
+- 将来の物理分離を見据えたオフロード設計にする: たとえ現在は 1台の UMPC での同居検証（PoC）であっても、将来物理マシンを分けた際に設定変更だけでそのまま成立する疎結合な構成にしておく。
 - 必要な時だけ動かす（0-scale）: 衛星が飛んできた時だけ解析コンテナを起動し、処理が終わったらリソース消費ゼロに戻す。
 
 この理想像をもとに、KubeEdge の特性を活かした「エッジを極限まで軽量化し、重い処理はクラウドへ逃がすイベント駆動型のゼロスケール解析パイプライン」へ全面刷新しました！
@@ -87,7 +87,7 @@ flowchart TB
             Temporal["⏳ Temporal Server (:7233) [NEW]<br/>(SQLite内包 / ワークフロー自動再開管理)"]
             KEDA["⚖️ KEDA Operator v2.20.0 [NEW]<br/>(0-scale オートスケーラー)"]
             Worker["🔬 satellite-analyzer-worker [NEW]<br/>(パケットデコード / スペクトログラム生成)<br/>普段: 0 replicas (リソース消費 0)<br/>解析時: 1 replica (必要な時だけ起動)"]
-            Viewer["📱 satellite-viewer (:30088) [NEW]<br/>(スマホ向け Web ビューア & ハブ)"]
+            Viewer["📱 satellite-viewer (:30088) [NEW]<br/>(スマホ向け 観測ダッシュボード & ハブ)"]
             Prometheus["📈 Prometheus & Grafana (:30080)"]
 
             TrackerNew -->|"① 48kHz WAV 保存"| Garage
@@ -117,9 +117,9 @@ flowchart TB
 | `satellite-tracker-rs` | EdgeCore | Python (約 100MiB) | Rust (実測 3.8MiB) | 衛星自動追尾・SDR 受信・48kHz WAV 保存・通過時のみ起動する省電力制御 |
 | `garage` | CloudCore | なし (ローカル生蓄積) | Garage S3 (実測 3MiB) | 超軽量な S3 互換ストレージ。音声の一時保管と、解析結果（画像やJSON）の保存 |
 | `temporal` | CloudCore | なし | Temporal Server | 耐障害性に優れたワークフローエンジン。処理が中断しても確実に自動再開 |
-| `keda` | CloudCore | なし | KEDA v2.20.0 | イベント駆動オートスケーラー。解析ワーカーの 0 $\leftrightarrow$ 1 自動スケーリング |
+| `keda` | CloudCore | なし | KEDA v2.20.0 | イベント駆動オートスケーラー。解析ワーカーの 0 ↔ 1 自動スケーリング |
 | `satellite-analyzer` | CloudCore | なし | Python / direwolf | 解析ワーカー（普段は 0 レプリカ）。パケットデコードとスペクトログラム生成 |
-| `satellite-viewer` | CloudCore | なし (CLIログ) | Python (実測 40MiB) | スマホ向け Web ビューア ＆ KEDA 用メトリクス API ハブ |
+| `satellite-viewer` | CloudCore | なし (CLIログ) | Python (実測 40MiB) | スマホ向け観測ダッシュボード ＆ KEDA 用メトリクス API ハブ |
 | `metrics-proxy` | EdgeCore | なし | Python DaemonSet | KubeEdge の cAdvisor（:10350）をクラスタ内へ HTTP で中継するプロキシ |
 
 ---
@@ -131,7 +131,7 @@ flowchart TB
 #### Garage S3
 - 単体での役割:
   - フランスの研究機関発祥のオープンソース分散オブジェクトストレージ（[公式サイト](https://garagehq.opera.software/) / [GitHub (dxflrs/garage)](https://github.com/dxflrs/garage)）。
-  - 大規模データセンターを前提とする MinIO 等と異なり、エッジ環境や地理的分散、リソースの限られた端末での運用を前提に Rust で開発されています。
+  - 大規模データセンターを前提とする MinIO 等と異なり、エッジ環境や地理的分散、リソースの限られた端末での運用を想定して Rust で開発されています。
   - メタデータ管理に SQLite を内包しており、外部データベースを一切必要としません。
 - 本システムでの選定理由:
   - Kubernetes で S3 といえば MinIO が定番ですが、MinIO は初期化時でも 150〜250MiB 以上のメモリを消費し、小型端末には重すぎます。
@@ -141,19 +141,31 @@ flowchart TB
 - 単体での役割:
   - 分散システム向けのマイクロサービス・オーケストレーション基盤（[公式サイト](https://temporal.io/) / [GitHub (temporalio/temporal)](https://github.com/temporalio/temporal)）。
   - 最大の特徴は、処理が途中で落ちても確実に自動再開できる「Durable Execution（耐久実行）」です。ワークフローの実行状態（ステートマシン、タイマー、リトライ回数、変数）を自動でイベントとして永続化します。
-  - 処理途中でワーカープロセスがクラッシュしたり端末が再起動しても、最後に成功したステップの直後から何事もなかったかのように処理を再開できます。
+  - 処理途中でワーカープロセスのクラッシュや端末の再起動が起きても、最後に成功したステップの直後から何事もなかったかのように処理を再開できます。
 - 本システムでの選定理由:
-  - 「音声取得 $\to$ パケット解析 $\to$ スペクトログラム生成 $\to$ S3 保存 $\to$ 元音声削除」という一連の処理をコード（Python）として記述。
+  - 「音声取得 → パケット解析 → スペクトログラム生成 → S3 保存 → 元音声削除」という一連の処理をコード（Python）として記述しました。
   - 一時的なリソース不足でワーカーが停止してもタスクが消える心配がなく、自動リトライや進捗を Web 画面上で視覚的に追跡できます。
 
 #### KEDA
 - 単体での役割:
   - CNCF Graduated プロジェクトの Kubernetes イベント駆動オートスケーラー（[公式サイト](https://keda.sh/) / [GitHub (kedacore/keda)](https://github.com/kedacore/keda)）。
-  - Kubernetes 標準の HPA（Horizontal Pod Autoscaler）は CPU やメモリ使用率をトリガーとするため「0 から 1 への起動（0-scale）」ができません。KEDA は各種メッセージキュー、DB、HTTP API、Prometheus などの外部イベントを監視し、0 $\to$ 1 および 1 $\to$ 0 の完全自動スケーリングを実現します。
+  - Kubernetes 標準の HPA（Horizontal Pod Autoscaler）は CPU やメモリ使用率をトリガーとするため「0 から 1 への起動（0-scale）」ができません。KEDA は各種メッセージキュー、DB、HTTP API、Prometheus などの外部イベントを監視し、0 → 1 および 1 → 0 の完全自動スケーリングを実現します。
 - 本システムでの選定理由:
   - 人工衛星がベランダ上空を通過するのは 1日あたり数回・各 5〜10分程度であり、1日の 95% 以上は待機時間です。
-  - 解析ワーカーを 24時間常駐させるのはリソースの無駄遣いであるため、普段は `replicas: 0`（リソース消費ゼロ）で完全待機。
+  - 解析ワーカーを 24時間常駐させるのはリソースの無駄遣いであるため、普段は `replicas: 0`（リソース消費ゼロ）で完全待機させます。
   - S3 に未処理音声が到着した瞬間だけワーカーを `0 → 1` 起動し、解析が完了したら再び `1 → 0` に自動スケールダウンさせます。
+
+```text
+1日の 95% 以上（衛星なし）
+  ├─ Edge  (satellite-tracker-rs) : スリープ待機（SDR 停止・メモリ 3.8MiB）
+  └─ Cloud (satellite-analyzer)   : replicas = 0（リソース消費ゼロ）
+
+衛星通過の 5〜10 分間
+  └─ Edge  (satellite-tracker-rs) : SDR を起動して 48kHz WAV 録音 → S3 へ PUT
+
+通過直後の数十秒間
+  └─ Cloud (satellite-analyzer)   : KEDA が 0 → 1 起動 → 解析・結果保存・元WAV削除 → 0 へ復帰
+```
 
 ---
 
@@ -189,7 +201,7 @@ $ python3 scripts/trigger_cluster_e2e.py
 ---
 
 ### 2. 人工衛星（ISS）通過時の自律観測ログ
-実際にベランダ上空を通過した ISS (ZARYA)（145.825 MHz APRS、最大仰角 43.4°）の電波を捉えた際の実機ログです。
+実際にベランダ上空を通過した ISS (ZARYA)（145.825 MHz APRS：アマチュア無線のデジタルパケット通信規格、最大仰角 43.4°）の電波を捉えた際の実機ログです。
 
 衛星の飛来から、観測、クラウドへのデータ転送、ワーカーの起動、解析、ストレージの片付け、そしてリソースゼロへの縮退まで、人間が一切コマンドを叩くことなく全自動で連鎖実行されます。
 
@@ -202,7 +214,7 @@ sequenceDiagram
     actor Satellite as 🛰️ 人工衛星 (ISS)
     participant Tracker as ⚡ エッジ観測<br/>(satellite-tracker-rs)
     participant Garage as 📦 Garage S3<br/>(音声 & 成果物)
-    participant Viewer as 📱 Web ビューア<br/>(satellite-viewer)
+    participant Viewer as 📱 観測ダッシュボード<br/>(satellite-viewer)
     participant Temporal as ⏳ Temporal<br/>(ワークフロー)
     participant KEDA as ⚖️ KEDA<br/>(オートスケーラー)
     participant Worker as 🔬 解析ワーカー<br/>(0-scale Pod)
@@ -258,7 +270,7 @@ sequenceDiagram
 satellite-analyzer-worker-7f7c765f7f-fbcvt   1/1     Terminating   0   42s
 ```
 
-録音データ（約 150KB）は解析完了と同時に自動削除され、解析結果（スペクトログラム画像やサマリ JSON）のみが Garage S3 に保存されました。（※ 生成された実際のスペクトログラム画像やパケットの可視化は、明日の第4弾でたっぷりお届けします！）
+録音データ（約 150KB）は解析完了と同時に自動削除され、解析結果（スペクトログラム画像やサマリ JSON）のみが Garage S3 に保存されました。（※ 生成された実際のスペクトログラム画像やパケットの可視化は、[第4弾](https://qiita.com/tozastation/items/ef6437db3365c3efcf02)でたっぷり紹介しています！）
 
 ---
 
@@ -268,13 +280,13 @@ satellite-analyzer-worker-7f7c765f7f-fbcvt   1/1     Terminating   0   42s
 
 ### 1. KubeEdge cAdvisor（:10350）と CloudCore のポート競合
 - 事象: Prometheus からエッジノードの cAdvisor メトリクスを取得しようとすると `Connection Refused` や TLS エラーが発生する。
-- 原因: KubeEdge の `edged` はループバック（`127.0.0.1:10350`）のみでリッスンしており、ホスト外からアクセスできませんでした。さらに隣接ポート `10351` は CloudCore が HTTPS で握っていました。
+- 原因: KubeEdge の `edged` はループバック（`127.0.0.1:10350`）のみでリッスンしており、ホスト外からアクセスできなかった。さらに隣接ポート `10351` は CloudCore が HTTPS で握っていた。
 - 解決策: `hostNetwork: true` を持つ極小 Python プロキシ DaemonSet（`kubeedge-metrics-proxy`）を空きポート（`19095`）で動かし、cAdvisor のメトリクスをクラスタ内から HTTP で取得できるように中継して解決。
 
 ### 2. Temporal Dev モードのメトリクス欠落と KEDA `metrics-api` scaler
 - 事象: S3 へ音声が届いても、KEDA のワーカーが自動で立ち上がらず `0` レプリカのままスタックする。
 - 原因: KEDA ScaledObject が Prometheus 経由で Temporal のキュー長メトリクスを監視していたが、軽量な Temporal 開発サーバー（Dev モード）がメトリクスを出力していなかった。
-- 解決策: 常駐 Web ビューアに未処理ファイル数を返す極小エンドポイント `/api/pending-tasks` を追加。KEDA 公式の `metrics-api` scaler で直接ポーリング監視させ、S3 ファイル到着をトリガーとする確実な自動起動を確立。
+- 解決策: 常駐の観測ダッシュボードに未処理ファイル数を返す極小エンドポイント `/api/pending-tasks` を追加。KEDA 公式の `metrics-api` scaler で直接ポーリング監視させ、S3 ファイル到着をトリガーとする確実な自動起動を確立。
 
 ---
 
@@ -283,7 +295,7 @@ satellite-analyzer-worker-7f7c765f7f-fbcvt   1/1     Terminating   0   42s
 
 ### 3. IPv6 未導通ネットワークにおける Happy Eyeballs 遅延
 - 事象: `ghcr.io` からのイメージ Pull や外部 API 通信が数分間フリーズする。
-- 原因: 宅内ネットワークで IPv6 外部ルーティングが通っていないのに、OS が IPv6 タイムアウト待ち $\to$ IPv4 フォールバックを起こしていた。
+- 原因: 宅内ネットワークで IPv6 外部ルーティングが通っていないのに、OS が IPv6 タイムアウト待ち → IPv4 フォールバックを起こしていた。
 - 解決策: `/etc/gai.conf` で `precedence ::ffff:0:0/96 100` を有効化し、IPv4 優先接続を強制。
 
 ### 4. Docker Hub レート制限回避とローカルレジストリ徹底
@@ -309,11 +321,9 @@ satellite-analyzer-worker-7f7c765f7f-fbcvt   1/1     Terminating   0   42s
 
 エッジはデータ収集に専念し、重い処理はクラウド側へ逃がします。最初からオフロード前提のアーキテクチャにしたことで、将来マシンを物理分離する際もコード変更なしでそのまま移行できます。
 
-### 次回予告：第4弾【衛星デコード＆宇宙データ可視化編】
-次回はいよいよ、本パイプラインで受信した電波のデコードと可視化に挑戦します！
-- ISS (ZARYA): APRS パケットのデコード
-- METEOR-M2 4: 高解像度 LRPT 地球雲画像のリアルタイム復調
-- FUNCUBE-1 (AO-73): BPSK テレメトリのデコードとダッシュボード表示
+### 続編（シリーズ一覧）
+続きの記事では、ハードウェア強化と気象衛星の地球画像復調、さらに AI による画像欠損補完とオントロジー改善ループまで進めています。
+- 第4弾: [【ベランダ電波観測所 #4】気象衛星の地球画像を復調し、観測ダッシュボードを作る](https://qiita.com/tozastation/items/ef6437db3365c3efcf02)（Vダイポール×FM ブロックフィルタ導入、METEOR-M2 3/4 の地球画像復調、FUNCUBE-1 テレメトリ復号、観測ダッシュボード構築）
+- 第5弾: [【ベランダ電波観測所 #5】衛星画像の欠損をAIで補完し、オントロジーで改善する](https://qiita.com/tozastation/items/e1bc653b67e620c9814e)
 
-明日の朝のパス通過結果を楽しみに待ちつつ、デコード編でお会いしましょう！
 最後までお読みいただきありがとうございました！

@@ -1,5 +1,5 @@
 ---
-title: 【ベランダ電波観測所 #2】KubeEdge×SDRで始める衛星電波観測と単一ノード運用の記録
+title: 【ベランダ電波観測所 #2】KubeEdge×SDR で衛星電波を自動追尾する
 tags: kubernetes kubeedge SDR 宇宙 天文学
 author: tozastation
 slide: false
@@ -9,7 +9,7 @@ slide: false
 こんにちは、戸澤（@tozastation）です！  
 純粋に宇宙が大好きで、自宅のベランダから個人で電波天文学や衛星観測を行う「ベランダ電波観測所」プロジェクトを進めています。
 
-本プロジェクトは AIアシスタントの Antigravity に相談し、教わりながら進めています。いつも大変お世話になっております。
+本プロジェクトは AI アシスタントの Antigravity に相談し、教わりながら進めています。いつも大変お世話になっております。
 
 コードや設計ドキュメントはすべて GitHub の [tozastation/radio-astronomy](https://github.com/tozastation/radio-astronomy) に公開していますので、ぜひ覗いてみてください！
 
@@ -30,7 +30,7 @@ slide: false
 > **「エッジ観測機なら、KubeEdge でコンテナオーケストレーションして完全自律稼働させるしかないのでは……！？」**
 
 電波天文学や人工衛星観測の現場では、山奥や屋外アンテナ直下にエッジPCを設置し、観測パイプラインを遠隔管理・監視することが求められます。  
-そこで今回は、GPD Pocket3（メモリ 16GB / Ubuntu 26.04 LTS）単一端末上で k3s（CloudCore）と KubeEdge（EdgeCore）を同居させ、頭上を通過する人工衛星（CubeSat / ISS）の電波を SGP4 軌道予測と SDR FFT ドップラー解析で自動追尾し、Prometheus と Grafana でリアルタイム可視化するエッジ観測環境を構築しました。
+そこで今回は、GPD Pocket3（メモリ 16GB / Ubuntu 26.04 LTS）単一端末上で k3s（CloudCore）と KubeEdge（EdgeCore）を同居させたエッジ観測環境を構築しました。頭上を通過する人工衛星（CubeSat / ISS）の電波を SGP4 軌道予測と SDR FFT ドップラー解析で自動追尾し、Prometheus と Grafana でリアルタイムに可視化します。
 
 ただし、本来は複数マシンに分離して構成する KubeEdge を 1台に同居させたことで、コンテナランタイム（CRI）、ネットワーク（CNI）、ボリュームなどのリソース競合に伴うトラブルがいくつか発生しました。
 
@@ -113,7 +113,7 @@ gpd-pocket3-edge         Ready    agent,edge             2d     v1.22.0-kubeedge
 しかし、屋外やベランダ、山奥のエッジ端末はプライベート IP（NAT 背後）にあり、LTE/Wi-Fi 回線など不安定な環境も珍しくありません。
 
 KubeEdge では、エッジ側の `EdgeHub` からクラウド側の `CloudHub` に対して単一の WebSocket（または QUIC）トンネルを外向きに確立します。  
-ノードのメタデータ同期だけでなく、`kubectl logs` や `kubectl exec` のストリーミング通信（[`CloudStream`](https://github.com/kubeedge/kubeedge/tree/master/cloud/pkg/cloudstream) $\leftrightarrow$ [`EdgeStream`](https://github.com/kubeedge/kubeedge/tree/master/edge/pkg/edgestream)）もこの 1 本の暗号化トンネル内で多重化されるため、エッジ側のポート開放や複雑な VPN 構成が不要です。
+ノードのメタデータ同期だけでなく、`kubectl logs` や `kubectl exec` のストリーミング通信（[`CloudStream`](https://github.com/kubeedge/kubeedge/tree/master/cloud/pkg/cloudstream) ↔ [`EdgeStream`](https://github.com/kubeedge/kubeedge/tree/master/edge/pkg/edgestream)）もこの 1 本の暗号化トンネル内で多重化されるため、エッジ側のポート開放や複雑な VPN 構成が不要です。
 
 ### 3. オフライン自律性（MetaManager と SQLite）
 - 一次情報: [EdgeCore - MetaManager](https://kubeedge.io/docs/architecture/edge/metamanager)
@@ -123,7 +123,7 @@ KubeEdge では、エッジ側の `EdgeHub` からクラウド側の `CloudHub` 
 KubeEdge では、エッジ端末側の `MetaManager` がローカルの SQLite データベース（`/var/lib/kubeedge/edgecore.db`）に Pod 定義や ConfigMap などのメタデータを永続キャッシュしています。
 
 実装コード（`dao/meta.go`）を見ると、メタデータが Key-Value 形式で SQLite の `meta` テーブルに逐次保存されていることが分かります。  
-そのため、ネットワークが一時的に切断（オフライン）されても、エッジ上のコンテナはそのまま稼働し続け、端末を再起動してもローカルキャッシュから自律的に Pod を復元できます。通信が復旧した段階で、クラウド側の状態と自動的に差分同期（Reconcile）されます。
+そのため、ネットワークが一時的に切断されても（オフラインになっても）、エッジ上のコンテナはそのまま稼働し続け、端末を再起動してもローカルキャッシュから自律的に Pod を復元できます。通信が復旧した段階で、クラウド側の状態と自動的に差分同期（Reconcile）されます。
 
 ---
 
@@ -177,7 +177,7 @@ prometheus-kube-prometheus-stack-prometheus-0               11m          335Mi
    - 緑線（SGP4 軌道力学による理論予測）と黄線（RTL-SDR v4 の FFT パワースペクトルピーク実測値）を表示しています。
    - 衛星接近時の +10,000 Hz から最接近（TCA）の 0 Hz ゼロクロスを経て、離脱時の -10,000 Hz へと推移する逆S字カーブを描いています。理論値と実測値の誤差は約 52.7 Hz（相対誤差 0.5%）で推移しています。
 2. 北向きベランダの極軌道推移（中下段パネル）
-   - 仰角が 0° から 30° へ上昇した後に 10° を切って下降する山なりの曲線と、方位角が 270°（真西）から 0°/360°（真北）を跨いで 55°（北東）へ抜けていく軌跡が記録されています。
+   - 仰角が 0° から 30° へ上昇した後、10° を下回るまで下降する山なりの曲線と、方位角が 270°（真西）から 0°/360°（真北）を跨いで 55°（北東）へ抜けていく軌跡が記録されています。
 3. エッジリソース消費（最下段パネル）
    - エッジノード上の `satellite-tracker` Pod の CPU 使用率は 0.28〜0.34 Cores、物理メモリ消費（RSS）は約 50 MB となっており、常時観測を行っても負荷は低く抑えられています。
 
@@ -225,7 +225,7 @@ $$\Delta f = - f_0 \frac{v_r}{c} = - f_0 \frac{\vec{v} \cdot \vec{r}}{c \|\vec{r
 
 ### 2. アンテナ設置環境に合わせた「ベランダ視界フィルタ」
 私の自宅ベランダは北側に面しているため、建物に遮られる南側の空を通過するパスでは電波を受信できません。  
-そこで SGP4 予測器に北天方向の視界フィルタ（方位角 $270^\circ \to 360^\circ \to 90^\circ$、仰角 $\ge 10^\circ$）を組み込み、アンテナから見通せるパスのみを自動判定して SDR 受信機を起動するようにしています。
+そこで SGP4 予測器に北天方向の視界フィルタ（方位角 270° → 360° → 90°、仰角 10° 以上）を組み込み、アンテナから見通せるパスのみを自動判定して SDR 受信機を起動するようにしています。
 
 ---
 
@@ -239,9 +239,9 @@ $$\Delta f = - f_0 \frac{v_r}{c} = - f_0 \frac{\vec{v} \cdot \vec{r}}{c \|\vec{r
 - 現象: Pod を起動すると、数秒後に `Unknown` や `Terminating` になり、再作成と削除が繰り返される。
 - 調査と原因:
   - k3s の kubelet と KubeEdge の edged が、同一の `/run/k3s/containerd/containerd.sock` を参照していた。
-  - k3s 側の kubelet は「自分の管理外のコンテナが containerd にいる（edged の Pod）」と判断してコンテナを GC 削除。
-  - edged 側も「自分の管理外のコンテナがいる（k3s の Pod）」と判断して GC 削除。
-  - 両者が互いの Pod を管理外コンテナと判断し、交互に GC 削除するループに陥っていた。
+  - k3s 側の kubelet は「自分の管理外のコンテナが containerd にいる（edged の Pod）」と判断してコンテナを GC（ガベージコレクション）で削除。
+  - edged 側も「自分の管理外のコンテナがいる（k3s の Pod）」と判断して GC で削除。
+  - 両者が互いの Pod を管理外コンテナと判断し、交互に GC で削除するループに陥っていた。
 - 解決策:
   - エッジ専用の `containerd-edge.service` を立ち上げ、ソケットを `/run/containerd-edge/containerd.sock` に分離。
   - `edgecore.yaml` の `runtimeType: "remote"`, `remoteRuntimeEndpoint: "unix:///run/containerd-edge/containerd.sock"` を指定してソケット競合を解消。
@@ -266,8 +266,8 @@ $$\Delta f = - f_0 \frac{v_r}{c} = - f_0 \frac{\vec{v} \cdot \vec{r}}{c \|\vec{r
     sudo iptables -t nat -A OUTPUT -p tcp --dport 10350 -j DNAT --to 127.0.0.1:10003
     ```
     は本来、「別マシンの Cloud 側からエッジ宛て（10350）の通信を CloudStream トンネル（10003）に中継する」ためのもの。
-  - 1台同居環境でこのルールを適用すると、`edged` 自身が自分自身の起動確認のために叩く `http://localhost:10350/healthz/syncloop`（HTTP 平文）まで CloudStream の HTTPS（TLS）ポート `10003` に転送されてしまう。
-  - CloudStream は HTTPS ポートに平文 HTTP リクエストが到達したため `400 Bad Request` を返し、`edged` 側のヘルスチェックが失敗していた。
+  - 1台同居環境でこのルールを適用すると、`edged` 自身が起動確認のために叩く `http://localhost:10350/healthz/syncloop`（HTTP 平文）まで CloudStream の HTTPS（TLS）ポート `10003` に転送されてしまう。
+  - HTTPS ポートに平文 HTTP リクエストが到達したため、CloudStream が `400 Bad Request` を返し、`edged` 側のヘルスチェックが失敗していた。
 - 解決策:
   - 1台同居環境ではこのルールは不要なため、ルールを削除して解決。
 
@@ -294,7 +294,7 @@ $$\Delta f = - f_0 \frac{v_r}{c} = - f_0 \frac{\vec{v} \cdot \vec{r}}{c \|\vec{r
     edgecore: Cleaned up orphaned pod volumes dir podUID="3816f16f..." path="/var/lib/kubelet/pods/3816f.../volumes"
     ```
   - k3s kubelet が Pod を起動する一方で、edged が約2秒おきにそのボリューム（etc-hosts 等）を削除していた。
-  - kubelet はファイルが削除されたため「サンドボックス破損」とみなしてプロセスを SIGKILL（137）し、再作成ループに陥っていた。
+  - ファイルが削除されたため、kubelet は「サンドボックス破損」とみなしてプロセスを SIGKILL（137）し、再作成ループに陥っていた。
 - 解決策:
   - 1台同居環境では、ホストファイルシステムを直接参照する DaemonSet が競合の原因になりやすい。
   - ノードメトリクスは `metrics-server`（k3s/edged の API 経由）で取得できているため、`node-exporter` は無効化（`enabled: false`）して解決。
@@ -320,5 +320,11 @@ $$\Delta f = - f_0 \frac{v_r}{c} = - f_0 \frac{\vec{v} \cdot \vec{r}}{c \|\vec{r
    エッジ側（EdgeCore）で生データから都市部特有の環境ノイズ（RFI）を DSP 処理で取り除き、軽量化・クレンジングしたスペクトルデータのみをクラウド側へ転送・長期保存するパイプラインを構築します。
 4. KubeEdge による分散観測体制への拡張  
    今回は 1 台同居での PoC でしたが、将来的にはベランダ直下のエッジ端末（EdgeCore）と宅内の分析マシン（CloudCore）を物理的に分離し、KubeEdge の特性を活かしたマルチノード分散観測基盤へと育てていきたいです。
+
+### 続編（シリーズ一覧）
+続きの記事では、エッジ観測の Rust 化・0-scale 自動解析パイプライン、気象衛星画像の復調、AI 欠損補完とオントロジー改善ループまで進めています。
+- 第3弾: [【ベランダ電波観測所 #3】KubeEdge で衛星電波の自動解析パイプラインを組む](https://qiita.com/tozastation/items/81b7bafbf4f4fc3893d9)
+- 第4弾: [【ベランダ電波観測所 #4】気象衛星の地球画像を復調し、観測ダッシュボードを作る](https://qiita.com/tozastation/items/ef6437db3365c3efcf02)
+- 第5弾: [【ベランダ電波観測所 #5】衛星画像の欠損をAIで補完し、オントロジーで改善する](https://qiita.com/tozastation/items/e1bc653b67e620c9814e)
 
 最後まで読んでいただきありがとうございました。
