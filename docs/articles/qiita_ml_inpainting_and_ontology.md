@@ -9,7 +9,7 @@ slide: false
 こんにちは、戸澤（@tozastation）です！  
 宇宙が好きで、自宅のベランダから個人で電波天文学や人工衛星の観測を行う「ベランダ電波観測所」プロジェクトを進めています。
 
-本プロジェクトは AI アシスタントの Antigravity に相談しながら二人三脚で開発しています。いつも大変お世話になっております。
+本プロジェクトの開発には AI エージェントの Antigravity（Orchestrator を利用し、Neon Medium と Hydrogen High を使い分け）を活用しています。まずは動かして形にしつつ、やったことを後から自分で深掘りして理解し直すための記録として、この記事やリポジトリにまとめています。
 
 ソースコードや学習・解析パイプラインはすべて GitHub に公開しています。
 - 観測・インフラ・診断基盤: [tozastation/radio-astronomy (GitHub)](https://github.com/tozastation/radio-astronomy)
