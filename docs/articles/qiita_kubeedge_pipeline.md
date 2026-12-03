@@ -137,6 +137,14 @@ UMPC 単体（メモリ 16GB）でも無理なく常時稼働できるよう、�
 | ワークフロー | cron / シェルスクリプトの連鎖 | **Temporal** | 処理途中でワーカーが落ちても、成功ステップの直後から自動再開できる |
 | スケーリング | Kubernetes 標準 HPA | **KEDA** | CPU/メモリではなく「未処理ファイルの有無」で 0 ↔ 1 起動ができる |
 
+```mermaid
+xychart-beta
+    title "常駐メモリ消費の比較（MiB・低いほど軽量）"
+    x-axis ["Python 観測", "Rust 観測 (採用)", "MinIO (初期値)", "Garage S3 (採用)"]
+    y-axis "メモリ消費 [MiB]" 0 --> 220
+    bar [100, 3.8, 200, 3]
+```
+
 - **Garage S3**（[公式サイト](https://garagehq.opera.software/) / [GitHub: dxflrs/garage](https://github.com/dxflrs/garage)）: エッジや小規模分散環境向けに Rust で書かれた S3 互換ストレージです。メタデータを内部の SQLite で持つため別 DB を立てる必要がなく、Rust の `aws-sdk-s3` や Python の `boto3` からそのまま利用できます。
 - **Temporal**（[公式サイト](https://temporal.io/) / [GitHub: temporalio/temporal](https://github.com/temporalio/temporal)）: 実行状態（ステート・リトライ・タイマー）を永続化する耐久実行（Durable Execution）基盤です。「WAV 取得 → 解析 → 画像保存 → 元 WAV 削除」の途中でワーカーが落ちても、途中から自動でやり直してくれます。
 - **KEDA**（[公式サイト](https://keda.sh/) / [GitHub: kedacore/keda](https://github.com/kedacore/keda)）: 衛星がベランダ上空を通過するのは 1 日に数回（各 5〜10 分程度）で、95% 以上は待機時間です。KEDA を使って普段は解析ワーカーを `replicas: 0` に落とし、未処理ファイルが到着した瞬間だけ `0 → 1` へ起動します。

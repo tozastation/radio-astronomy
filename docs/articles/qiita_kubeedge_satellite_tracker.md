@@ -101,6 +101,18 @@ gpd-pocket3-edge         Ready    agent,edge             2d     v1.22.0-kubeedge
 
 ベランダや山奥のエッジ端末は NAT の背後にあり、回線も不安定になりがちです。KubeEdge ではエッジ側の `EdgeHub` からクラウド側の `CloudHub` へ**外向きの単一 WebSocket（または QUIC）トンネル**を張るだけで、メタデータ同期から `kubectl logs` / `kubectl exec` まで 1 本の暗号化トンネルに多重化されます。エッジ側のポート開放や複雑な VPN は不要です。
 
+```mermaid
+flowchart LR
+    subgraph Normal["通常の Kubernetes"]
+        C1["Control Plane"] -.->|"内向き接続: NAT で遮断"| NAT1["NAT / ルータ"]
+        NAT1 --- E1["エッジ端末"]
+    end
+    subgraph KE["KubeEdge"]
+        E2["EdgeCore (EdgeHub)"] -->|"外向き WebSocket 1 本で通過"| NAT2["NAT / ルータ"]
+        NAT2 --> C2["CloudCore (CloudHub)"]
+    end
+```
+
 ### 2.3 オフライン自律性（MetaManager と SQLite）
 一次情報: [EdgeCore - MetaManager](https://kubeedge.io/docs/architecture/edge/metamanager)  
 実装コード: [`edge/pkg/metamanager`](https://github.com/kubeedge/kubeedge/tree/master/edge/pkg/metamanager) / [SQLite DAO: `dao/meta.go`](https://github.com/kubeedge/kubeedge/blob/master/edge/pkg/metamanager/dao/meta.go)
@@ -179,6 +191,15 @@ xychart-beta
 
 自宅のベランダは北向きのため、南側の建物に遮られる通過パスは受信できません。そこで SGP4 予測器に北天方向の視界フィルタ（方位角 270° → 360° → 90°、仰角 10° 以上）を組み込み、アンテナから見通せるパスだけを対象に自動追尾・受信を行うようにしています。
 
+```text
+              北 (0° / 360°)
+              ▲  受信可能エリア
+         ╭────┼────╮ （方位角 270° → 360° → 90° / 仰角 10° 以上）
+  西 (270°) ──●── 東 (90°)
+         ▓▓▓▓▓▓▓▓▓▓▓  ← 建物による遮蔽エリア（南側）
+              南 (180°)
+```
+
 ---
 
 ## 4. ノード・Pod 配置と Grafana 可視化
@@ -240,6 +261,18 @@ prometheus-kube-prometheus-stack-prometheus-0               11m          335Mi
    sudo iptables -t nat -A OUTPUT -p tcp --dport 10350 -j DNAT --to 127.0.0.1:10003
    ```
    1 台同居環境でこれを入れると、`edged` 自身のヘルスチェック `http://localhost:10350/healthz/syncloop`（平文 HTTP）まで HTTPS の `10003` に飛ばされて `status code: 400` で無限ループするため、同居環境ではルールを削除しました。
+
+   ```text
+   edged (ヘルスチェック)
+     │  HTTP (平文) → localhost:10350/healthz/syncloop
+     ▼
+   [iptables OUTPUT DNAT] ── 10350 宛てを強制転送
+     ▼
+   CloudStream (127.0.0.1:10003 / HTTPS・TLS 待ち受け)
+     │  平文 HTTP が届いたため拒否
+     ▼
+   400 Bad Request（50ms ごとにリトライループ）
+   ```
 4. **Taint 欠落によるアドオン Pod の誤配置**: エッジノードにテイントがないと `metrics-server` などがエッジ側へスケジュールされて失敗します。エッジノードに `node-role.kubernetes.io/edge:NoSchedule` を付与し、観測 Pod にだけ `tolerations` を設定して隔離しました。
 5. **`edged` による他ノード Pod ボリュームの誤削除ループ**: `node-exporter` が `Exit Code: 137` を繰り返す原因を追うと、`edgecore` が同じホストの `/var/lib/kubelet/pods` を走査して k3s 側 Pod のディレクトリを孤児ボリュームと誤認し、約 2 秒おきに削除していました（`Cleaned up orphaned pod volumes dir`）。1 台同居ではホストパスを触る DaemonSet が競合するため、ノードメトリクスは `metrics-server` で代用し `node-exporter` は無効化（`enabled: false`）しました。
 
