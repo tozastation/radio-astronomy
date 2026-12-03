@@ -119,7 +119,9 @@ gpd-pocket3-edge         Ready    agent,edge             2d     v1.22.0-kubeedge
 
 受信周波数のズレ量 $\Delta f$ は、衛星の速度ベクトル $\vec{v}$ と位置ベクトル $\vec{r}$ を使って次の式で表されます。
 
-$$\Delta f = - f_0 \frac{v_r}{c}, \qquad v_r = \frac{\vec{v} \cdot \vec{r}}{\|\vec{r}\|} = \|\vec{v}\| \cos\theta$$
+```math
+\Delta f = - f_0 \frac{v_r}{c}, \qquad v_r = \frac{\vec{v} \cdot \vec{r}}{|\vec{r}|} = |\vec{v}| \cos\theta
+```
 
 | 記号 | 物理的意味 | 単位 |
 | :--- | :--- | :--- |
@@ -133,8 +135,8 @@ $$\Delta f = - f_0 \frac{v_r}{c}, \qquad v_r = \frac{\vec{v} \cdot \vec{r}}{\|\v
 
 - **日本語での読み解き**: 光の速さ $c$ に対して、衛星がこちらへ近づく（または遠ざかる）速さ $v_r$ の割合（$v_r / c$）だけ、元の周波数 $f_0$ が伸縮します。距離が縮む（近づく）ときを $v_r < 0$ と定義するため、式の先頭にマイナスを付けて「近づくほど周波数が高くなる（$\Delta f > 0$）」ように符号を合わせています。
 
-#### ステップ 1: ベクトル内積 $\frac{\vec{v} \cdot \vec{r}}{\|\vec{r}\|}$ は何をしているのか？
-衛星は地面に真っすぐ突っ込んでくるわけではなく、斜め上空を横切っていきます。電波の波が詰まったり伸びたりするのに効くのは、衛星の全速力 $\|\vec{v}\|$ のうち**「観測者と衛星を結ぶ線（視線方向 $\vec{r}$）に沿った成分」**だけです。
+#### ステップ 1: ベクトル内積は何をしているのか？
+衛星は地面に真っすぐ突っ込んでくるわけではなく、斜め上空を横切っていきます。電波の波が詰まったり伸びたりするのに効くのは、衛星の全速力 $|\vec{v}|$ のうち**「観測者と衛星を結ぶ線（視線方向 $\vec{r}$）に沿った成分」**だけです。
 
 ```text
                衛星 (S) ────→ v (衛星の進行方向)
@@ -146,15 +148,17 @@ $$\Delta f = - f_0 \frac{v_r}{c}, \qquad v_r = \frac{\vec{v} \cdot \vec{r}}{\|\v
   観測者 (O: ベランダ)
 ```
 
-高校数学のベクトル内積 $\vec{v} \cdot \vec{r} = \|\vec{v}\|\|\vec{r}\|\cos\theta$ の両辺を $\|\vec{r}\|$ で割ると、$\|\vec{r}\|$ が約分されて $v_r = \|\vec{v}\|\cos\theta$ になります。つまりこの分数式は、「速度 $\vec{v}$ から視線方向 $\vec{r}$ の成分（影の長さ）だけを取り出す」操作を座標計算でそのまま行っています。
+高校数学のベクトル内積 $\vec{v} \cdot \vec{r} = |\vec{v}||\vec{r}|\cos\theta$ の両辺を $|\vec{r}|$ で割ると、$|\vec{r}|$ が約分されて $v_r = |\vec{v}|\cos\theta$ になります。つまりこの分数式は、「速度 $\vec{v}$ から視線方向 $\vec{r}$ の成分（影の長さ）だけを取り出す」操作を座標計算でそのまま行っています。
 - **接近中**: $\vec{r}$（観測者 → 衛星）と $\vec{v}$（衛星 → 観測者側）が逆向きのため $\theta > 90^\circ$ となり、$\cos\theta < 0 \Rightarrow v_r < 0$。先頭のマイナスと打ち消し合って $\Delta f > 0$（高くなる）です。
 - **最接近（TCA）**: 頭上を横切る瞬間は $\vec{r}$ と $\vec{v}$ が直角（$\theta = 90^\circ$）になるため $\cos 90^\circ = 0 \Rightarrow \Delta f = 0$ となります。
 - **離脱中**: 遠ざかる向きが $\vec{r}$ と同じ側になるため $\theta < 90^\circ$ で $\cos\theta > 0 \Rightarrow v_r > 0$ となり、$\Delta f < 0$（低くなる）へ転じます。
 
 #### ステップ 2: 具体数値を代入して「約 ±10 kHz」を確かめる
-UHF 帯（$f_0 = 435\,\text{MHz} = 4.35 \times 10^8\,\text{Hz}$）の衛星が秒速 $\|\vec{v}\| \approx 7.6\,\text{km/s} = 7.6 \times 10^3\,\text{m/s}$ でほぼ真っすぐ近づく（$|\cos\theta| \approx 1$）場合の最大ズレ幅を計算してみます。
+UHF 帯（$f_0 = 435\,\text{MHz} = 4.35 \times 10^8\,\text{Hz}$）の衛星が秒速 $|\vec{v}| \approx 7.6\,\text{km/s} = 7.6 \times 10^3\,\text{m/s}$ でほぼ真っすぐ近づく（$|\cos\theta| \approx 1$）場合の最大ズレ幅を計算してみます。
 
-$$|\Delta f|_{\max} \approx 4.35 \times 10^8 \times \frac{7.6 \times 10^3}{3.0 \times 10^8} = 4.35 \times \frac{7.6 \times 10^3}{3.0} \approx 1.10 \times 10^4\,\text{Hz} \text{（約 11 kHz）}$$
+```math
+|\Delta f|_{\max} \approx 4.35 \times 10^8 \times \frac{7.6 \times 10^3}{3.0 \times 10^8} = 4.35 \times \frac{7.6 \times 10^3}{3.0} \approx 1.10 \times 10^4\,\text{Hz} \text{（約 11 kHz）}
+```
 
 $10^8$ 同士がちょうど約分されるため、435 MHz 帯の低軌道衛星では最大で **±10 kHz 程度** 周波数がズレることが手計算でも確かめられます。
 
