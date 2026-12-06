@@ -1,0 +1,25 @@
+repositories:
+  - name: falcosecurity
+    url: https://falcosecurity.github.io/charts
+
+releases:
+  # Cloud 側 (k3s): Falco からのイベントを受信し、Web UI / Redis へ集約する
+  - name: falcosidekick
+    namespace: falco
+    createNamespace: true
+    chart: falcosecurity/falcosidekick
+    version: 0.14.3
+    values:
+      - values-falcosidekick.yaml
+
+  # Edge 側 (gpd-pocket3-edge): Modern eBPF でカーネルの syscall を監視する
+  # 同一物理ホスト上の Cloud/Edge 両ノードでの二重起動を防ぐため Edge ノードのみに配置する
+  - name: falco
+    namespace: falco
+    createNamespace: true
+    chart: falcosecurity/falco
+    version: 9.2.2
+    needs:
+      - falco/falcosidekick
+    values:
+      - values-falco-edge.yaml

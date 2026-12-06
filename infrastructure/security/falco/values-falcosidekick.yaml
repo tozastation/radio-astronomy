@@ -1,0 +1,65 @@
+# Falcosidekick + Falcosidekick UI 軽量設定 (GPD Pocket3 向け)
+# Cloud 側 (k3s ノード) で稼働し、Edge 側 Falco からのイベントを収集・可視化する
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 2801
+  # Edge からの受信用 NodePort: 30281 は service-falcosidekick-nodeport.yaml で固定公開する
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+config:
+  debug: false
+  # Discord / Slack Webhook 通知を追加する場合は以下に追記する
+  # minimumpriority: "warning"
+  # discord:
+  #   webhookurl: "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_WEBHOOK_TOKEN"
+  # slack:
+  #   webhookurl: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+
+webui:
+  enabled: true
+  replicaCount: 1
+  loglevel: "info"
+  # イベント保持期間 (メモリ・Redis 肥大化防止のため 7 日間に制限)
+  ttl: "7d"
+  # 初期認証情報。運用時は強固なパスワードまたは existingSecret への変更を推奨
+  user: "admin:admin"
+  disableauth: false
+
+  service:
+    type: NodePort
+    port: 2802
+    nodePort: 30282
+    targetPort: 2802
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 192Mi
+
+  redis:
+    enabled: true
+    # GPD Pocket3 の NVMe SSD 消費と PVC 依存を避けるため emptyDir で動作させる
+    storageEnabled: false
+    customConfig:
+      - "maxmemory 128mb"
+      - "maxmemory-policy allkeys-lru"
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 192Mi
