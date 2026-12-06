@@ -5,9 +5,76 @@ import logging
 import shutil
 import subprocess
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+CADU_SYNC_MARKER = b"\x1a\xcf\xfc\x1d"
+CADU_FRAME_LEN = 1024
+
+
+def parse_cadu_frames(cadu_path: Path) -> List[Tuple[int, int, bytes]]:
+    """CCSDS CADU ファイルから (vcid, vcfc, 1024-byte frame) の列を抽出する。"""
+    if not cadu_path.exists() or cadu_path.stat().st_size == 0:
+        return []
+    data = cadu_path.read_bytes()
+    frames: List[Tuple[int, int, bytes]] = []
+    pos = 0
+    n = len(data)
+    while pos + CADU_FRAME_LEN <= n:
+        if data[pos : pos + 4] != CADU_SYNC_MARKER:
+            idx = data.find(CADU_SYNC_MARKER, pos)
+            if idx < 0 or idx + CADU_FRAME_LEN > n:
+                break
+            pos = idx
+        frame = data[pos : pos + CADU_FRAME_LEN]
+        vcid = frame[5] & 0x3F
+        vcfc = (frame[6] << 16) | (frame[7] << 8) | frame[8]
+        frames.append((vcid, vcfc, frame))
+        pos += CADU_FRAME_LEN
+    return frames
+
+
+def merge_cadu_files(cadu_paths: List[Path], out_path: Path) -> Dict[str, int]:
+    """複数 CADU ファイルを (vcid, vcfc) キーで先勝ち重複排除・昇順ソートして結合する。"""
+    union_frames: Dict[Tuple[int, int], bytes] = {}
+    base_keys = set()
+
+    for idx, cpath in enumerate(cadu_paths):
+        for vcid, vcfc, raw_frame in parse_cadu_frames(Path(cpath)):
+            key = (vcid, vcfc)
+            if idx == 0:
+                base_keys.add(key)
+            if key not in union_frames:
+                union_frames[key] = raw_frame
+
+    if not union_frames:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"")
+        return {"base_frames": 0, "merged_frames": 0, "net_gain_frames": 0}
+
+    all_vcfc = [k[1] for k in union_frames]
+    has_wrap = (max(all_vcfc) - min(all_vcfc)) > (1 << 23)
+    if has_wrap:
+        sorted_items = sorted(
+            union_frames.items(),
+            key=lambda kv: ((kv[0][1] + (1 << 23)) % (1 << 24), kv[0][0]),
+        )
+    else:
+        sorted_items = sorted(union_frames.items(), key=lambda kv: (kv[0][1], kv[0][0]))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("wb") as fout:
+        for _, frame in sorted_items:
+            fout.write(frame)
+
+    base_n = len(base_keys)
+    merged_n = len(sorted_items)
+    return {
+        "base_frames": base_n,
+        "merged_frames": merged_n,
+        "net_gain_frames": merged_n - base_n,
+    }
 
 
 @dataclass
@@ -32,6 +99,105 @@ class MeteorDecoder:
         self.has_binary = shutil.which(self.binary_path) is not None
 
     DEFAULT_PIPELINES = ("meteor_m2-x_lrpt", "meteor_m2-x_lrpt_80k")
+    MULTIPASS_SAMPLE_SHIFTS = (512, 1024)
+
+    @staticmethod
+    def _collect_outputs(target_dir: str) -> Tuple[List[str], List[str]]:
+        images: List[str] = []
+        for ext in ("*.png", "*.jpg", "*.jpeg", "*.bmp"):
+            for candidate_img in glob.glob(os.path.join(target_dir, "**", ext), recursive=True):
+                if os.path.exists(candidate_img) and os.path.getsize(candidate_img) > 1024:
+                    images.append(candidate_img)
+        cadu_files = glob.glob(os.path.join(target_dir, "**", "*.cadu"), recursive=True)
+        non_empty_cadus = [c for c in cadu_files if os.path.exists(c) and os.path.getsize(c) > 0]
+        return images, non_empty_cadus
+
+    def _try_multipass_cadu_merge(
+        self,
+        input_path: str,
+        pipe: str,
+        pipe_out_dir: str,
+        samplerate: int,
+        baseband_format: str,
+        timeout: int,
+        base_images: List[str],
+        base_cadus: List[str],
+    ) -> Tuple[List[str], List[str], Optional[Dict[str, int]]]:
+        """基準 CADU が 1 フレーム以上取れた場合のみ、開始オフセットをずらして追加復調しユニオン統合する。"""
+        base_frames = sum(len(parse_cadu_frames(Path(c))) for c in base_cadus)
+        if base_frames <= 0:
+            return base_images, base_cadus, None
+
+        bytes_per_sample = {
+            "cu8": 2,
+            "u8": 2,
+            "cs8": 2,
+            "s8": 2,
+            "cs16": 4,
+            "s16": 4,
+            "cf32": 8,
+        }.get(baseband_format.lower(), 2)
+
+        in_size = os.path.getsize(input_path)
+        all_cadu_paths: List[Path] = [Path(c) for c in base_cadus]
+
+        for shift_samples in self.MULTIPASS_SAMPLE_SHIFTS:
+            skip_bytes = shift_samples * bytes_per_sample
+            if in_size <= skip_bytes + 4096:
+                continue
+
+            ext = os.path.splitext(input_path)[1] or ".raw"
+            shift_in = os.path.join(pipe_out_dir, f"_multipass_shift_{shift_samples}{ext}")
+            shift_out = os.path.join(pipe_out_dir, f"_multipass_out_{shift_samples}")
+            os.makedirs(shift_out, exist_ok=True)
+            try:
+                with open(input_path, "rb") as fin, open(shift_in, "wb") as fout:
+                    fin.seek(skip_bytes)
+                    shutil.copyfileobj(fin, fout, length=4 * 1024 * 1024)
+                cmd = [
+                    self.binary_path,
+                    pipe,
+                    "baseband",
+                    shift_in,
+                    shift_out,
+                    "--samplerate", str(samplerate),
+                    "--baseband_format", baseband_format,
+                    "--dc_block", "true",
+                ]
+                subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+                _, shift_cadus = self._collect_outputs(shift_out)
+                all_cadu_paths.extend(Path(c) for c in shift_cadus)
+            except Exception as exc:
+                logger.warning(f"Multipass shift ({shift_samples}) failed on {input_path}: {exc}")
+            finally:
+                if os.path.exists(shift_in):
+                    try:
+                        os.remove(shift_in)
+                    except OSError:
+                        pass
+
+        merged_cadu = Path(pipe_out_dir) / "merged_multipass.cadu"
+        merge_stats = merge_cadu_files(all_cadu_paths, merged_cadu)
+        if merge_stats["merged_frames"] <= merge_stats["base_frames"]:
+            if merged_cadu.exists():
+                try:
+                    merged_cadu.unlink()
+                except OSError:
+                    pass
+            return base_images, base_cadus, None
+
+        merged_out_dir = os.path.join(pipe_out_dir, "_multipass_merged_out")
+        os.makedirs(merged_out_dir, exist_ok=True)
+        try:
+            cmd_cadu = [self.binary_path, pipe, "cadu", str(merged_cadu), merged_out_dir]
+            subprocess.run(cmd_cadu, capture_output=True, text=True, timeout=timeout)
+            merged_images, _ = self._collect_outputs(merged_out_dir)
+            if merged_images:
+                return merged_images, [str(merged_cadu)], merge_stats
+        except Exception as exc:
+            logger.warning(f"SatDump cadu re-imaging failed on {merged_cadu}: {exc}")
+
+        return base_images, base_cadus, None
 
     def decode_baseband(
         self,
@@ -41,6 +207,7 @@ class MeteorDecoder:
         samplerate: int = 240000,
         baseband_format: str = "cu8",
         timeout: int = 120,
+        enable_multipass: Optional[bool] = None,
     ) -> MeteorDecodeResult:
         """生 IQ ベースバンドファイル (cu8 / u8) から SatDump で MSU-MR 気象画像・CADU を復調・生成する。
         pipeline 未指定時は標準運用の 72k (meteor_m2-x_lrpt) と 80k (meteor_m2-x_lrpt_80k) を順に試行する。
@@ -141,23 +308,43 @@ class MeteorDecoder:
                     timeout=timeout,
                 )
 
-                images = []
-                for ext in ("*.png", "*.jpg", "*.jpeg", "*.bmp"):
-                    for candidate_img in glob.glob(os.path.join(pipe_out_dir, "**", ext), recursive=True):
-                        if os.path.exists(candidate_img) and os.path.getsize(candidate_img) > 1024:
-                            images.append(candidate_img)
+                images, non_empty_cadus = self._collect_outputs(pipe_out_dir)
 
-                cadu_files = glob.glob(os.path.join(pipe_out_dir, "**", "*.cadu"), recursive=True)
-                non_empty_cadus = [c for c in cadu_files if os.path.exists(c) and os.path.getsize(c) > 0]
+                use_multipass = (
+                    enable_multipass
+                    if enable_multipass is not None
+                    else os.getenv("METEOR_MULTIPASS_CADU_MERGE", "true").lower() in ("1", "true", "yes")
+                )
+                merge_stats: Optional[Dict[str, int]] = None
+                if (
+                    use_multipass
+                    and not input_path.lower().endswith(".cadu")
+                    and non_empty_cadus
+                ):
+                    images, non_empty_cadus, merge_stats = self._try_multipass_cadu_merge(
+                        input_path=input_path,
+                        pipe=pipe,
+                        pipe_out_dir=pipe_out_dir,
+                        samplerate=samplerate,
+                        baseband_format=baseband_format,
+                        timeout=timeout,
+                        base_images=images,
+                        base_cadus=non_empty_cadus,
+                    )
 
                 if images:
+                    cadu_note = (
+                        f", CADU統合 {merge_stats['base_frames']}->{merge_stats['merged_frames']}f"
+                        if merge_stats
+                        else ""
+                    )
                     return MeteorDecodeResult(
                         satellite="METEOR-M2",
                         pipeline=pipe,
                         status="success",
                         images=images,
                         cadu_files=non_empty_cadus,
-                        summary_text=f"METEOR-M2 LRPT ({pipe}) 気象画像復調成功 ({len(images)} 枚の画像を生成)",
+                        summary_text=f"METEOR-M2 LRPT ({pipe}) 気象画像復調成功 ({len(images)} 枚の画像を生成{cadu_note})",
                     )
                 elif non_empty_cadus:
                     candidate_res = MeteorDecodeResult(
