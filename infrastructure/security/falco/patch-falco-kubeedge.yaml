@@ -1,0 +1,8 @@
+# DaemonSet/falco 向け KubeEdge 適合パッチ
+# Edge ノード上の Pod が k3s ClusterIP / CoreDNS に依存せず稼働できるようにする
+spec:
+  template:
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      automountServiceAccountToken: false

@@ -1,0 +1,195 @@
+# Falco Edge ノード向け設定 (GPD Pocket3 / Ubuntu 26.04 LTS / KubeEdge)
+# 1 台の物理ホストに k3s と EdgeCore が同居しているため、Edge ノードのみに配置して重複監視を防ぐ
+
+# Modern eBPF (CO-RE) を使用し、カーネルモジュールビルドなしで syscall を監視する
+driver:
+  enabled: true
+  kind: modern_ebpf
+  modernEbpf:
+    bufSizePreset: 4
+    cpusForEachBuffer: 2
+    sysfsMount: true
+  loader:
+    enabled: false
+
+# KubeEdge 上では API Server への直接接続を避け、containerd の CRI ソケットから
+# コンテナ情報および OCI アノテーション (Pod 名 / Namespace) を解決する
+collectors:
+  enabled: true
+  containerEngine:
+    enabled: true
+    pluginRef: "ghcr.io/falcosecurity/plugins/plugin/container:0.7.6"
+    hooks:
+      - create
+    engines:
+      docker:
+        enabled: false
+      podman:
+        enabled: false
+      lxc:
+        enabled: false
+      libvirt_lxc:
+        enabled: false
+      bpm:
+        enabled: false
+      containerd:
+        enabled: false
+      cri:
+        enabled: true
+        sockets:
+          - "/run/containerd/containerd.sock"
+          - "/run/k3s/containerd/containerd.sock"
+  kubernetes:
+    enabled: false
+
+# KubeEdge エッジノード (gpd-pocket3-edge) のみにスケジュール
+nodeSelector:
+  node-role.kubernetes.io/edge: ""
+
+tolerations:
+  - key: "node-role.kubernetes.io/edge"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+# GPD Pocket3 向け軽量リソース制限
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+# ログをバッファリングせず即時標準出力へフラッシュする
+tty: true
+
+# helmfile.yaml 側で別リリースとして Cloud ノードへ分離デプロイするため無効化
+falcosidekick:
+  enabled: false
+
+# 初回起動時に container プラグインと公式ルールを取得。常駐サイドカーは無効化してメモリ節約
+falcoctl:
+  artifact:
+    install:
+      enabled: true
+    follow:
+      enabled: false
+
+falco:
+  json_output: true
+  json_include_output_property: true
+  http_output:
+    enabled: true
+    # 同一ホスト上の CloudCore (NodePort 30281) へローカルループバック経由で送信。
+    # 将来 CloudCore を別 PC へ物理分離する際は "http://<CLOUD_HOST_IP>:30281" へ変更する
+    url: "http://127.0.0.1:30281"
+    user_agent: "falcosecurity/falco"
+    keep_alive: true
+
+# ベランダ電波観測所 (Edge) 向けカスタム EDR ルール
+customRules:
+  edr-edge-rules.yaml: |-
+    - list: tracker_allowed_procs
+      items: [sh, satellite-tracker-rs, tee]
+
+    - list: edr_recon_net_tools
+      items: [curl, wget, nc, ncat, netcat, socat, nmap, ssh, scp, sftp]
+
+    - list: edr_shell_binaries
+      items: [sh, bash, dash, ash, zsh]
+
+    - macro: is_satellite_tracker_pod
+      condition: >-
+        container and
+        (k8s.pod.name startswith "satellite-tracker" or
+         container.image.repository endswith "satellite-tracker-rs")
+
+    - rule: Unexpected Process in Satellite Tracker
+      desc: >-
+        特権コンテナ satellite-tracker 内で許可されたバイナリ以外のプロセス実行を検知する
+      condition: >-
+        spawned_process and
+        is_satellite_tracker_pod and
+        not proc.name in (tracker_allowed_procs)
+      output: >-
+        Unexpected process executed in privileged satellite-tracker
+        (user=%user.name command=%proc.cmdline proc=%proc.name parent=%proc.pname
+         pod=%k8s.pod.name container=%container.name image=%container.image.repository)
+      priority: CRITICAL
+      tags: [edr, radio-astronomy, edge, process]
+
+    - rule: Suspicious Network or Recon Tool in Container
+      desc: >-
+        コンテナ内での通信調査・転送系ツール (curl, wget, nc 等) の実行を検知する
+      condition: >-
+        spawned_process and
+        container and
+        proc.name in (edr_recon_net_tools)
+      output: >-
+        Suspicious network or recon tool executed in container
+        (user=%user.name command=%proc.cmdline proc=%proc.name parent=%proc.pname
+         pod=%k8s.pod.name ns=%k8s.ns.name container=%container.name image=%container.image.repository)
+      priority: WARNING
+      tags: [edr, network, recon, process]
+
+    - rule: Non-Entrypoint Shell Spawned in Container
+      desc: >-
+        コンテナの初期エントリポイント以外の親プロセスからシェルが起動された場合に検知する
+      condition: >-
+        spawned_process and
+        container and
+        proc.name in (edr_shell_binaries) and
+        not proc.pname in (containerd-shim, containerd-shim-runc-v2, runc, tini, dumb-init) and
+        not is_satellite_tracker_pod
+      output: >-
+        Non-entrypoint shell spawned in container
+        (user=%user.name command=%proc.cmdline proc=%proc.name parent=%proc.pname
+         pod=%k8s.pod.name ns=%k8s.ns.name container=%container.name image=%container.image.repository)
+      priority: WARNING
+      tags: [edr, shell, process]
+
+    - list: edr_local_networks
+      items: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16", "100.64.0.0/10", "0.0.0.0/8", "::1/128", "fc00::/7", "fe80::/10"]
+
+    - list: edr_standard_outbound_ports
+      items: [80, 443, 53]
+
+    - list: edr_allowed_host_outbound_procs
+      items: [systemd-timesyn, systemd-resolve, tailscaled, containerd, k3s-server, edgecore, falco, falcoctl]
+
+    - macro: edr_outbound_public_tcp
+      condition: >-
+        evt.type = connect and
+        evt.dir = < and
+        fd.typechar in (4, 6) and
+        fd.l4proto = tcp and
+        not fd.snet in (edr_local_networks)
+
+    - rule: Outbound Connection to Non-Standard Public Port
+      desc: >-
+        ホスト上プロセスおよびコンテナからの非標準ポート (80/443/53 以外) への外部 TCP 接続を検知する
+      condition: >-
+        edr_outbound_public_tcp and
+        not fd.sport in (edr_standard_outbound_ports)
+      output: >-
+        Outbound connection to non-standard public port
+        (dst=%fd.sip:%fd.sport dst_host=%fd.sip.name proto=%fd.l4proto user=%user.name
+         proc=%proc.name command=%proc.cmdline parent=%proc.pname
+         pod=%k8s.pod.name container=%container.name)
+      priority: WARNING
+      tags: [edr, network, outbound]
+
+    - rule: Host Process Outbound Public Connection
+      desc: >-
+        ホスト上のプロセス (定常インフラプロセス除く) による標準ポート (80/443/53) への外部 TCP 接続を記録する
+      condition: >-
+        edr_outbound_public_tcp and
+        not container and
+        fd.sport in (edr_standard_outbound_ports) and
+        not proc.name in (edr_allowed_host_outbound_procs)
+      output: >-
+        Host process outbound public connection
+        (dst=%fd.sip:%fd.sport dst_host=%fd.sip.name proto=%fd.l4proto user=%user.name
+         proc=%proc.name command=%proc.cmdline parent=%proc.pname)
+      priority: NOTICE
+      tags: [edr, network, outbound, host]
