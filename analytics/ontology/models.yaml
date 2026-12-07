@@ -31,18 +31,19 @@ model_versions:
     blind80_sobel_pct: null
     unc_corr_r: null
 
-  # 今後 NB12 / NB13 等のモデルを実運用へ投入する際は以下に config_hash を追加する:
-  # - config_hash: "<sha256_prefix>"
-  #   model_name: "<ModelClass>"
-  #   model_mode: "temporal_prev_11ch"
-  #   notebook_ref: "NB13"
-  #   input_channels: 11
-  #   patch_size: 128
-  #   gate_channels: 3
-  #   loss_profile: "L1+Sobel+FFT+NLL"
-  #   extreme_mask_ratio: 0.35
-  #   train_patch_count: 4000
-  #   val_psnr_db: 26.50
-  #   val_sobel_pct: 109.2
-  #   blind80_sobel_pct: 26.4
-  #   unc_corr_r: 0.4939
+  - config_hash: "50ee45539249c46b"
+    model_name: PrevImageGuidedFFCUNet
+    model_mode: temporal_prev_11ch
+    notebook_ref: NB13
+    input_channels: 11
+    patch_size: 128
+    gate_channels: 3
+    loss_profile: L1+Sobel+FFT+NLL
+    extreme_mask_ratio: 0.35
+    train_patch_count: 4000
+    val_psnr_db: 26.50
+    val_sobel_pct: 109.2
+    blind80_sobel_pct: 26.4
+    unc_corr_r: 0.4939
+
+  # 今後 NB14 等の新モデルを実運用へ投入する際は以下に config_hash を追加する:

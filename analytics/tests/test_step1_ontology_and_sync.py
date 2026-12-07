@@ -46,8 +46,10 @@ def test_ontology_yamls_valid_and_required_keys() -> None:
     }
 
     models = yaml.safe_load((ONTOLOGY_DIR / "models.yaml").read_text(encoding="utf-8"))
-    hashes = {m["config_hash"] for m in models["model_versions"]}
-    assert {"46546fee33518457", "a84ae13587fa7d7a"}.issubset(hashes)
+    by_hash = {m["config_hash"]: m for m in models["model_versions"]}
+    assert {"46546fee33518457", "a84ae13587fa7d7a", "50ee45539249c46b"}.issubset(by_hash.keys())
+    assert by_hash["50ee45539249c46b"]["notebook_ref"] == "NB13"
+    assert by_hash["50ee45539249c46b"]["patch_size"] == 128
 
     metrics = yaml.safe_load((ONTOLOGY_DIR / "metrics.yaml").read_text(encoding="utf-8"))
     sem_names = {m["name"] for m in metrics["semantic_models"]}
