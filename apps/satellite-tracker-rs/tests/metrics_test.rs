@@ -10,6 +10,9 @@ fn test_metrics_render_text() {
     exporter.update_rf_metrics("ISS (ZARYA)", -42.1, 18.5, -2430.0);
     exporter.set_next_pass("ISS (ZARYA)", 1728561234.0);
     exporter.record_pass_completed("ISS (ZARYA)", "completed");
+    exporter.set_meteor_active(true);
+    exporter.record_meteor_echo("otsu", "SHORT_UNDERDENSE", 19.4);
+    exporter.update_meteor_noise_floor("otsu", -41.6);
 
     let text = exporter.render_prometheus_text();
 
@@ -22,6 +25,10 @@ fn test_metrics_render_text() {
     assert!(text.contains("satellite_snr_db{satellite=\"ISS (ZARYA)\"} 18.5"));
     assert!(text.contains("satellite_next_aos_timestamp_seconds{satellite=\"ISS (ZARYA)\"} 1728561234"));
     assert!(text.contains("satellite_passes_total{satellite=\"ISS (ZARYA)\",status=\"completed\"} 1"));
+    assert!(text.contains("meteor_monitor_active 1"));
+    assert!(text.contains("meteor_echoes_detected_total{station=\"otsu\",echo_class=\"SHORT_UNDERDENSE\"} 1"));
+    assert!(text.contains("meteor_noise_floor_db{station=\"otsu\"} -41.60"));
+    assert!(text.contains("meteor_last_echo_snr_db{station=\"otsu\"} 19.40"));
 }
 
 #[tokio::test]

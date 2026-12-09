@@ -28,7 +28,7 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: tracker
-          image: localhost:5000/satellite-tracker-rs:v1.8.0
+          image: localhost:5000/satellite-tracker-rs:v1.9.0
           imagePullPolicy: Always
           command: ["/bin/sh", "-c", "satellite-tracker-rs 2>&1 | tee -a /tmp/spool/tracker.log"]
           ports:
@@ -60,6 +60,19 @@ spec:
               value: "25.0"
             - name: RTL_SDR_GAIN
               value: "45.0"
+            # 観測モード切替 ("satellite" で通常衛星+21cm / "meteor_only" で24時間53MHz流星HRO監視)
+            - name: OBSERVATION_MODE
+              value: "meteor_only"
+            - name: METEOR_CENTER_FREQ_HZ
+              value: "53350000"
+            - name: METEOR_SAMPLE_RATE
+              value: "1024000"
+            - name: METEOR_RTL_GAIN
+              value: "40.2"
+            - name: METEOR_TRIGGER_EXCESS_DB
+              value: "6.0"
+            - name: METEOR_SUMMARY_INTERVAL_SEC
+              value: "600"
             - name: MOCK_SDR
               value: "false"
             - name: METRICS_PORT

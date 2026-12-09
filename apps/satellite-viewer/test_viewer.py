@@ -21,6 +21,8 @@ from app import (
     generate_s3_backup_stream,
     get_s3_backup_stats,
     fetch_analytics_report,
+    fetch_meteor_observations,
+    fetch_meteor_event_detail,
 )
 
 
@@ -1296,6 +1298,96 @@ class TestPerformanceOptimizations(unittest.TestCase):
         res_err = fetch_analytics_report(mock_s3, "test-bucket")
         self.assertFalse(res_err["available"])
         self.assertIn("NoSuchKey", res_err["error"])
+
+    def test_meteor_tab_and_fetch_observations(self):
+        for token in (
+            'id="wsTabMeteor"',
+            'id="wsMeteor"',
+            "06 / 流星 HRO",
+            "meteorFetchObservations",
+            "meteorFluxCanvas",
+            "meteorRollingCanvas",
+            "meteorDetailWfCanvas",
+            "meteorDetailEnvCanvas",
+            "meteorMapCanvas",
+            "meteorSkyCanvas",
+            "meteorComputeGeminidsRadiant",
+            "meteorTriggerStageAnimation",
+            "meteorReplayActiveEvent",
+            "meteorToggleAutoSound",
+            "meteorGlobalInsight",
+            "meteorEventInsight",
+            "meteorSequenceSection",
+            "meteorBackgroundCards",
+            "meteorSequenceSvg",
+            "meteorTriviaSection",
+            "meteorUpdateGlobalInsight",
+            "meteorUpdateEventInsight",
+            "meteorEventAudio",
+            "meteorAudioGuide",
+            "/api/meteor-observations",
+            "/api/meteor-event",
+            "/api/meteor-audio",
+        ):
+            self.assertIn(token, HTML_TEMPLATE)
+
+        mock_s3 = MagicMock()
+        ev_key = "meteor/2026-12-14/events/meteor_otsu_20261214_140000_000.json"
+        sum_key = "meteor/2026-12-14/summaries/summary_20261214_140500.json"
+        mock_s3.list_objects_v2.return_value = {
+            "IsTruncated": False,
+            "Contents": [
+                {"Key": ev_key, "LastModified": datetime(2026, 12, 14, 14, 0, 1, tzinfo=timezone.utc)},
+                {"Key": sum_key, "LastModified": datetime(2026, 12, 14, 14, 5, 0, tzinfo=timezone.utc)},
+            ],
+        }
+        ev_payload = {
+            "event_id": "meteor_otsu_20261214_140000_000",
+            "detected_at_utc": "2026-12-14T14:00:00Z",
+            "station_id": "otsu",
+            "station_name": "大津 (滋賀)",
+            "callsign": "JE3AKE",
+            "nominal_freq_hz": 53372000.0,
+            "echo_class": "LONG_OVERDENSE",
+            "duration_sec": 2.4,
+            "max_snr_db": 22.5,
+            "max_excess_snr_db": 13.1,
+            "peak_offset_hz": -15.6,
+            "doppler_span_hz": 31.2,
+            "doppler_drift_hz_per_sec": -12.0,
+            "audio_s3_key": "meteor/2026-12-14/audio/meteor_otsu_20261214_140000_000.wav",
+            "waterfall": {"t_rel_sec": [0.0], "freq_offset_hz": [0.0], "snr_grid_db": [[18.0]]},
+            "envelope": {"t_rel_sec": [0.0], "snr_db": [18.0], "excess_snr_db": [9.0], "peak_offset_hz": [0.0]},
+        }
+        sum_payload = {
+            "summary_id": "summary_20261214_140500",
+            "window_start_utc": "2026-12-14T13:55:00Z",
+            "window_end_utc": "2026-12-14T14:05:00Z",
+            "stations": [{"station_id": "otsu", "callsign": "JE3AKE", "total_events": 1}],
+        }
+
+        def fake_get_object(Bucket, Key):
+            if Key == ev_key:
+                return {"Body": io.BytesIO(json.dumps(ev_payload).encode("utf-8"))}
+            if Key == sum_key:
+                return {"Body": io.BytesIO(json.dumps(sum_payload).encode("utf-8"))}
+            raise RuntimeError("NoSuchKey")
+
+        mock_s3.get_object.side_effect = fake_get_object
+
+        obs = fetch_meteor_observations(mock_s3, "test-bucket")
+        self.assertEqual(obs["counts"]["total"], 1)
+        self.assertEqual(obs["counts"]["long_overdense"], 1)
+        self.assertEqual(len(obs["hourly_flux"]), 1)
+        self.assertEqual(obs["hourly_flux"][0]["hour_jst"], "2026-12-14 23:00")
+        self.assertIsNotNone(obs["latest_summary"])
+        self.assertIsNotNone(obs["latest_event"])
+        self.assertNotIn("waterfall", obs["events"][0])
+
+        detail = fetch_meteor_event_detail(mock_s3, "test-bucket", ev_key)
+        self.assertIsNotNone(detail)
+        self.assertIn("waterfall", detail)
+        self.assertIsNone(fetch_meteor_event_detail(mock_s3, "test-bucket", "../etc/passwd"))
 
 
 if __name__ == "__main__":

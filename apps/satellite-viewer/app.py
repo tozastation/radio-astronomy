@@ -146,17 +146,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       z-index: 40;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-hairline);
-      padding: 12px 24px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px;
     }
     .header-title-block {
       display: flex;
       align-items: baseline;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     h1 {
@@ -176,6 +176,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       color: var(--text-muted);
       letter-spacing: 0.02em;
     }
+    @media (max-width: 1500px) {
+      .station-meta { display: none; }
+    }
     .badge-bucket {
       background: var(--bg-inset);
       color: var(--text-secondary);
@@ -189,7 +192,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .workspace-nav {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-inset);
       padding: 2px;
@@ -202,12 +205,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       color: var(--text-secondary);
       border: none;
       border-bottom: 2px solid transparent;
-      padding: 6px 12px;
+      padding: 6px 8px;
       min-height: 32px;
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 500;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       cursor: pointer;
       white-space: nowrap;
       transition: color 160ms var(--ease-instrument), background-color 160ms var(--ease-instrument), border-color 160ms var(--ease-instrument);
@@ -3226,6 +3229,504 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         grid-template-columns: 1fr;
       }
     }
+    /* 06 / Meteor HRO Monitor (Dark Instrument Polish) */
+    .meteor-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .meteor-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meteor-kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+    .meteor-kpi-value {
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .meteor-kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meteor-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .meteor-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .meteor-inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.45fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .meteor-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .meteor-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 32px;
+      margin-bottom: 12px;
+    }
+    .meteor-card-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .meteor-stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .meteor-live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .meteor-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status-ok);
+      flex-shrink: 0;
+    }
+    .meteor-live-status.alert {
+      color: var(--accent);
+    }
+    .meteor-live-status.alert .meteor-live-dot {
+      background: var(--accent);
+    }
+    .meteor-legend-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .meteor-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meteor-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .meteor-station-tabs {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .meteor-station-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-instrument), color 150ms var(--ease-instrument), border-color 150ms var(--ease-instrument);
+    }
+    .meteor-station-btn:hover {
+      color: var(--text-primary);
+    }
+    .meteor-station-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .meteor-canvas-wrap {
+      width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .meteor-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+    }
+    .meteor-stage-canvas {
+      height: 300px;
+    }
+    .meteor-chart-canvas {
+      height: 220px;
+    }
+    .meteor-wf-canvas {
+      height: 220px;
+    }
+    .meteor-env-canvas {
+      height: 164px;
+    }
+    .meteor-stage-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    .meteor-event-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meteor-event-item {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-left: 2px solid transparent;
+      border-radius: 4px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease-instrument), background-color 150ms var(--ease-instrument);
+    }
+    .meteor-event-item:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+    .meteor-event-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      border-left-color: var(--accent);
+    }
+    .meteor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .meteor-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .meteor-badge-short::before {
+      background: #5c9ead;
+    }
+    .meteor-badge-long::before {
+      background: var(--status-warn);
+    }
+    .meteor-badge-head::before {
+      background: var(--status-err);
+    }
+    .meteor-detail-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .meteor-audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+    }
+    .meteor-audio-guide {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .meteor-audio-play-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease-instrument), color 150ms var(--ease-instrument);
+    }
+    .meteor-audio-play-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .meteor-audio-play-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .meteor-audio-seek {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-elevated);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .meteor-audio-seek-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+    .meteor-audio-time {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      min-width: 76px;
+      text-align: right;
+    }
+    .meteor-audio-dl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 8px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .meteor-audio-dl:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .meteor-sub-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .meteor-select {
+      background: var(--bg-inset);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 0.75rem;
+    }
+    .meteor-insight-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 2px solid var(--accent);
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meteor-insight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meteor-insight-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .meteor-insight-body {
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+    .meteor-event-insight {
+      margin-top: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meteor-event-insight-row {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .meteor-event-insight-key {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .meteor-event-insight-val {
+      color: var(--text-secondary);
+    }
+    .meteor-trivia-section {
+      margin-top: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 16px;
+    }
+    .meteor-seq-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 12px;
+    }
+    .meteor-bg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .meteor-bg-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meteor-bg-label {
+      font-size: 0.7rem;
+      color: var(--accent);
+    }
+    .meteor-bg-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .meteor-bg-text {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .meteor-seq-svg {
+      display: block;
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+    }
+    .meteor-station-guide {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .meteor-station-guide-item {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+    .meteor-station-guide-title {
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meteor-station-guide-desc {
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+    }
+    .meteor-trivia-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .meteor-trivia-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meteor-trivia-num {
+      font-size: 0.7rem;
+      color: var(--accent);
+    }
+    .meteor-trivia-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+    .meteor-trivia-text {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    @media (max-width: 960px) {
+      .meteor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meteor-stage-grid, .meteor-grid-2, .meteor-inspector-grid, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
+      .meteor-card-header { flex-wrap: wrap; }
+      .meteor-event-insight-row { grid-template-columns: 1fr; gap: 2px; }
+    }
   </style>
 </head>
 <body>
@@ -3241,6 +3742,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <button type="button" id="wsTabGalactic" class="ws-tab-btn" onclick="switchWorkspace('galactic')">03 / 銀河 21cm</button>
       <button type="button" id="wsTabArchive" class="ws-tab-btn" onclick="switchWorkspace('archive')">04 / バックアップ</button>
       <button type="button" id="wsTabAnalytics" class="ws-tab-btn" onclick="switchWorkspace('analytics')">05 / 分析・診断</button>
+      <button type="button" id="wsTabMeteor" class="ws-tab-btn" onclick="switchWorkspace('meteor')">06 / 流星 HRO</button>
     </nav>
     <div class="header-actions">
       <button type="button" id="btnFuturePassesToggle" class="btn-refresh btn-passes" onclick="openFuturePassesModal()">
@@ -4005,6 +4507,375 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
       </div>
     </div><!-- /#wsAnalytics -->
+
+    <!-- 06 / METEOR HRO Workspace -->
+    <div id="wsMeteor" class="workspace-pane">
+      <div class="workspace-panel">
+        <div class="workspace-panel-header">
+          <div class="workspace-panel-heading">
+            <span class="workspace-panel-code">06 / 流星 HRO</span>
+            <span class="workspace-panel-title">53 MHz 帯 4局同時 流星電波観測モニター</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span id="meteorLastUpdated" class="mono-num" style="font-size:0.75rem; color:var(--text-muted);">未取得</span>
+            <button type="button" class="btn-sm" onclick="meteorFetchObservations()">更新</button>
+          </div>
+        </div>
+
+        <div class="meteor-kpi-grid">
+          <div class="meteor-kpi-card">
+            <div class="meteor-kpi-label">検出流星エコー</div>
+            <div id="meteorKpiTotal" class="meteor-kpi-value mono-num">0</div>
+            <div id="meteorKpiBreakdown" class="meteor-kpi-sub mono-num">短 0 · 長 0 · ヘッド 0</div>
+          </div>
+          <div class="meteor-kpi-card">
+            <div class="meteor-kpi-label">最大 SNR</div>
+            <div id="meteorKpiPeak" class="meteor-kpi-value mono-num">-- dB</div>
+            <div id="meteorKpiLongest" class="meteor-kpi-sub mono-num">最長持続 -- s</div>
+          </div>
+          <div class="meteor-kpi-card">
+            <div class="meteor-kpi-label">受信ステータス</div>
+            <div id="meteorKpiStatus" class="meteor-kpi-value mono-num">待機中</div>
+            <div id="meteorKpiFloor" class="meteor-kpi-sub mono-num">53.350 MHz · フロア計測中</div>
+          </div>
+          <div class="meteor-kpi-card">
+            <div class="meteor-kpi-label">ふたご座流星群 極大まで</div>
+            <div id="meteorKpiGeminids" class="meteor-kpi-value mono-num">--</div>
+            <div class="meteor-kpi-sub mono-num">12/14 23:00 JST · 母天体 (3200) ファエトン</div>
+          </div>
+        </div>
+
+        <div id="meteorGlobalInsight" class="meteor-insight-strip">
+          <div class="meteor-insight-head">
+            <span class="meteor-insight-tag mono-num">OBSERVATION INSIGHT // いまの観測から読み取れる示唆</span>
+            <span id="meteorPurityMeta" class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">遠距離高純度: 0 件 · 近距離参考: 0 件</span>
+          </div>
+          <div id="meteorGlobalInsightText" class="meteor-insight-body">
+            53 MHz 帯 4 局の観測データを集計しています。
+          </div>
+        </div>
+
+        <div class="meteor-stage-grid">
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">前方散乱マップ</span>
+              <span id="meteorLiveBadge" class="meteor-live-status mono-num"><span class="meteor-live-dot"></span><span id="meteorLiveBadgeText">LIVE · 5s</span></span>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorMapCanvas" class="meteor-stage-canvas" width="560" height="300"></canvas>
+            </div>
+            <div id="meteorMapCaption" class="meteor-stage-note mono-num">
+              高度 100 km 推定反射域 · 大津=長野・山梨上空 / 豊川=富士・静岡上空
+            </div>
+          </div>
+
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">大気圏突入ビュー</span>
+              <div class="meteor-stage-controls">
+                <button type="button" class="btn-sm" onclick="meteorReplayActiveEvent(true)">音付きリプレイ</button>
+                <button type="button" id="meteorAutoSoundBtn" class="btn-sm" onclick="meteorToggleAutoSound()">自動音声 OFF</button>
+              </div>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorSkyCanvas" class="meteor-stage-canvas" width="640" height="300"></canvas>
+            </div>
+            <div id="meteorRadiantCaption" class="meteor-stage-note mono-num">
+              ふたご座放射点 計算中 · 放射点と実測波形からの再現表示
+            </div>
+          </div>
+        </div>
+
+        <div class="meteor-grid-2">
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">時間別出現数（JST）</span>
+              <span class="meteor-legend-row mono-num">
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#5c9ead;"></span>短</span>
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#d4a039;"></span>長</span>
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#c9534b;"></span>ヘッド</span>
+              </span>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorFluxCanvas" class="meteor-chart-canvas" width="640" height="220"></canvas>
+            </div>
+            <div id="meteorFluxMeta" class="meteor-stage-note mono-num">
+              1時間ごとの検出エコー数推移（12/14 23:00 極大ライン対応）
+            </div>
+          </div>
+
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">10分間 連続ウォーターフォール</span>
+              <div id="meteorStationTabs" class="meteor-station-tabs"></div>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorRollingCanvas" class="meteor-chart-canvas" width="600" height="220"></canvas>
+            </div>
+            <div id="meteorRollingMeta" class="meteor-stage-note mono-num">
+              初回サマリ待機中（1秒 Max-Hold · 10分間隔更新）
+            </div>
+          </div>
+        </div>
+
+        <div class="meteor-inspector-grid">
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">検出イベント</span>
+              <select id="meteorStationFilter" class="meteor-select" onchange="meteorRenderEventList()">
+                <option value="ALL">全 4 局</option>
+                <option value="otsu">大津 (JE3AKE)</option>
+                <option value="toyokawa">豊川 (JA2SDA)</option>
+                <option value="higashimurayama">東村山 (JJ1RLQ)</option>
+                <option value="kashiwa">柏 (JS1TYO/1)</option>
+              </select>
+            </div>
+            <div id="meteorEventList" class="meteor-event-list">
+              <div style="color:var(--text-muted); font-size:0.8rem; padding:12px;">流星エコーの検出を待機中</div>
+            </div>
+          </div>
+
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span id="meteorDetailTitle" class="meteor-card-title">イベント詳細</span>
+              <span id="meteorDetailBadge"></span>
+            </div>
+            <div id="meteorDetailMeta" class="meteor-detail-meta mono-num">左の一覧から流星イベントを選択</div>
+
+            <div class="meteor-audio-bar">
+              <audio id="meteorEventAudio" preload="metadata" style="display:none;"></audio>
+              <button type="button" id="meteorAudioPlayBtn" class="meteor-audio-play-btn" onclick="meteorToggleAudioPlayback()" disabled>再生</button>
+              <div class="meteor-audio-seek" id="meteorAudioSeekBar" onclick="meteorSeekAudio(event)">
+                <div class="meteor-audio-seek-fill" id="meteorAudioSeekFill"></div>
+              </div>
+              <span id="meteorAudioTime" class="meteor-audio-time mono-num">0:00 / 0:00</span>
+              <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted); white-space:nowrap;">812.5 Hz</span>
+              <a id="meteorAudioDownload" class="meteor-audio-dl mono-num" href="#" download style="display:none;">WAV</a>
+            </div>
+            <div id="meteorAudioGuide" class="meteor-audio-guide mono-num">
+              音の正体: 53 MHz 電波を 812.5 Hz 基準へ下げたビート音 (音波ではない) · 砂嵐=無反射 / 「ピン」=短 / 「ワァン…」=長・超高層風 / 「ピュイーン」=高速掃引
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <div class="meteor-sub-label mono-num">
+                <span>拡大ウォーターフォール</span>
+                <span style="color:var(--text-muted);">±1000 Hz · 相対時刻 [s]</span>
+              </div>
+              <div class="meteor-canvas-wrap">
+                <canvas id="meteorDetailWfCanvas" class="meteor-wf-canvas" width="760" height="220"></canvas>
+              </div>
+            </div>
+
+            <div>
+              <div class="meteor-sub-label mono-num">
+                <span>ミリ秒エンベロープ ＆ ドップラー偏移</span>
+                <span style="color:var(--text-muted);">青緑: SNR [dB] · 橙: 偏移 [Hz]</span>
+              </div>
+              <div class="meteor-canvas-wrap">
+                <canvas id="meteorDetailEnvCanvas" class="meteor-env-canvas" width="760" height="164"></canvas>
+              </div>
+            </div>
+
+            <div id="meteorEventInsight" class="meteor-event-insight">
+              <div class="meteor-event-insight-row">
+                <span class="meteor-event-insight-key mono-num">電離規模</span>
+                <span id="meteorInsightScale" class="meteor-event-insight-val">イベントを選択すると、実測 SNR と持続時間からプラズマ密度・流星体サイズの目安を解説します</span>
+              </div>
+              <div class="meteor-event-insight-row">
+                <span class="meteor-event-insight-key mono-num">空域と起源</span>
+                <span id="meteorInsightOrigin" class="meteor-event-insight-val">送信局距離と検出時刻の放射点仰角から、流星純度と群流星／散発流星の別を推定します</span>
+              </div>
+              <div class="meteor-event-insight-row">
+                <span class="meteor-event-insight-key mono-num">超高層風・速度</span>
+                <span id="meteorInsightWind" class="meteor-event-insight-val">ドップラー偏移幅から高度 100 km 付近の熱圏風や突入速度の兆候を読み解きます</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section id="meteorSequenceSection" class="meteor-trivia-section" aria-label="流星電波観測の仕組みと検出シーケンス">
+          <div class="meteor-card-header">
+            <span class="meteor-card-title">流星電波観測の背景 ＆ 検出シーケンス</span>
+            <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">バイスタティック・レーダー方式 · 基準周波数 53 MHz 帯 CW 前方散乱</span>
+          </div>
+          <div id="meteorBackgroundCards" class="meteor-bg-grid">
+            <div class="meteor-bg-card">
+              <span class="meteor-bg-label mono-num">BACKGROUND 01 // BISTATIC RADAR</span>
+              <div class="meteor-bg-title">なぜ受信機だけで広域レーダーになるのか</div>
+              <div class="meteor-bg-text">遠方のボランティア地上局（大津・豊川など）が「周波数がブレない基準の懐中電灯」として 53 MHz の連続波を 24 時間上空へ照らし続けています。送信を遠方に委ね、自宅は受信専用（RTL-SDR）に徹するバイスタティック方式により、免許不要で関東〜関西にまたがる流星レーダーを実現しています。</div>
+            </div>
+            <div class="meteor-bg-card">
+              <span class="meteor-bg-label mono-num">BACKGROUND 02 // REFERENCE DELTA</span>
+              <div class="meteor-bg-title">基準電波との「差」で突入・規模・風が分かる</div>
+              <div class="meteor-bg-text">送信局は決まった周波数を一定の強さで出し続けているため、普段無音の周波数に「届いた」＝突入の証拠、「強さと長さ」＝流星の大きさ（電子密度）、「基準からの周波数ズレ・揺れ」＝突入速度や高度 100 km の超高層風（ドップラー効果）をそのまま逆算できます。</div>
+            </div>
+            <div class="meteor-bg-card">
+              <span class="meteor-bg-label mono-num">BACKGROUND 03 // 4-STATION WIDEBAND</span>
+              <div class="meteor-bg-title">なぜ 4 局を同時に見張っているのか</div>
+              <div class="meteor-bg-text">RTL-SDR 1 本の広帯域（1.024 MHz）で、直接波が届かず流星純度が高い遠距離 2 局（大津 360 km・豊川 220 km）と、受信系チェック用の近距離 2 局（東村山・柏）を同時監視しています。さらに狭帯域・床跳ね棄却・持続時間の 4 段階ゲートで家電雑音や航空機反射と切り分けます。</div>
+            </div>
+          </div>
+          <div class="meteor-seq-wrap">
+            <svg id="meteorSequenceSvg" class="meteor-seq-svg" viewBox="0 0 1120 356" role="img" aria-label="各地上局から自宅ベランダでの流星判定までのシーケンス図">
+              <defs>
+                <marker id="meteorArrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B6963"></path>
+                </marker>
+                <marker id="meteorArrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5c9ead"></path>
+                </marker>
+                <marker id="meteorArrAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E07A38"></path>
+                </marker>
+                <marker id="meteorArrWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D4A039"></path>
+                </marker>
+                <marker id="meteorArrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4E9F76"></path>
+                </marker>
+              </defs>
+
+              <!-- Lifelines -->
+              <line x1="112" y1="54" x2="112" y2="344" stroke="rgba(234,232,225,0.14)" stroke-dasharray="4 4"></line>
+              <line x1="336" y1="54" x2="336" y2="344" stroke="rgba(234,232,225,0.14)" stroke-dasharray="4 4"></line>
+              <line x1="560" y1="54" x2="560" y2="344" stroke="rgba(234,232,225,0.14)" stroke-dasharray="4 4"></line>
+              <line x1="784" y1="54" x2="784" y2="344" stroke="rgba(234,232,225,0.14)" stroke-dasharray="4 4"></line>
+              <line x1="1008" y1="54" x2="1008" y2="344" stroke="rgba(234,232,225,0.14)" stroke-dasharray="4 4"></line>
+
+              <!-- Actor Headers -->
+              <g font-family="JetBrains Mono, -apple-system, sans-serif" text-anchor="middle">
+                <rect x="20" y="10" width="184" height="42" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.22)"></rect>
+                <text x="112" y="28" fill="#EAE8E1" font-size="11.5" font-weight="500">1. 各地上局 (送信)</text>
+                <text x="112" y="44" fill="#9E9B93" font-size="10">大津 JE3AKE 等 / 53MHz CW</text>
+
+                <rect x="244" y="10" width="184" height="42" rx="4" fill="#1C1C1A" stroke="rgba(212,160,57,0.45)"></rect>
+                <text x="336" y="28" fill="#EAE8E1" font-size="11.5" font-weight="500">2. 高度 100 km 上空</text>
+                <text x="336" y="44" fill="#D4A039" font-size="10">長野・山梨付近の電離帯</text>
+
+                <rect x="468" y="10" width="184" height="42" rx="4" fill="#1C1C1A" stroke="rgba(78,159,118,0.45)"></rect>
+                <text x="560" y="28" fill="#EAE8E1" font-size="11.5" font-weight="500">3. 自宅ベランダ (受信)</text>
+                <text x="560" y="44" fill="#4E9F76" font-size="10">ダイポール + RTL-SDR V4</text>
+
+                <rect x="692" y="10" width="184" height="42" rx="4" fill="#1C1C1A" stroke="rgba(92,158,173,0.45)"></rect>
+                <text x="784" y="28" fill="#EAE8E1" font-size="11.5" font-weight="500">4. GPD Pocket3 (Rust)</text>
+                <text x="784" y="44" fill="#5c9ead" font-size="10">meteor.rs / 32ms FFT</text>
+
+                <rect x="916" y="10" width="184" height="42" rx="4" fill="#1C1C1A" stroke="rgba(224,122,56,0.45)"></rect>
+                <text x="1008" y="28" fill="#EAE8E1" font-size="11.5" font-weight="500">5. 観測コンソール</text>
+                <text x="1008" y="44" fill="#E07A38" font-size="10">S3 → 06 / 流星 HRO</text>
+              </g>
+
+              <!-- Phase 1: Normal (No Meteor) -->
+              <rect x="16" y="64" width="1088" height="46" rx="4" fill="rgba(234,232,225,0.025)" stroke="rgba(234,232,225,0.07)"></rect>
+              <text x="26" y="80" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10">通常時 (流星なし)</text>
+              <line x1="112" y1="96" x2="330" y2="96" stroke="#6B6963" stroke-width="1.4" marker-end="url(#meteorArrMuted)"></line>
+              <text x="224" y="90" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">53.372 MHz 連続波 (50W) を24時間送信</text>
+              <line x1="336" y1="96" x2="546" y2="96" stroke="#6B6963" stroke-width="1.2" stroke-dasharray="4 4"></line>
+              <text x="553" y="100" fill="#C9534B" font-family="JetBrains Mono, sans-serif" font-size="12" font-weight="600" text-anchor="middle">×</text>
+              <text x="444" y="90" fill="#6B6963" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">地球の丸みと山で遮られ届かず (-83 dBFS 無音)</text>
+
+              <!-- Phase 2: Meteor Forward Scatter -->
+              <rect x="16" y="120" width="1088" height="74" rx="4" fill="rgba(212,160,57,0.05)" stroke="rgba(212,160,57,0.22)"></rect>
+              <text x="26" y="136" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10">流星突入時 (前方散乱)</text>
+              <rect x="254" y="142" width="164" height="22" rx="3" fill="#1C1C1A" stroke="rgba(212,160,57,0.55)"></rect>
+              <text x="336" y="157" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">秒速35kmで電離・プラズマ柱生成</text>
+              <line x1="112" y1="180" x2="328" y2="180" stroke="#D4A039" stroke-width="1.8" marker-end="url(#meteorArrWarn)"></line>
+              <text x="224" y="174" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">53.372 MHz がプラズマ柱に命中</text>
+              <line x1="336" y1="180" x2="552" y2="180" stroke="#4E9F76" stroke-width="2" marker-end="url(#meteorArrOk)"></line>
+              <text x="448" y="174" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">前方散乱波が東京へ一瞬だけ降り注ぐ</text>
+              <line x1="560" y1="180" x2="776" y2="180" stroke="#5c9ead" stroke-width="1.8" marker-end="url(#meteorArrTeal)"></line>
+              <text x="672" y="174" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">1.024 MSPS 生I/Q (4局一括)</text>
+
+              <!-- Phase 3: 4-Stage Meteor Identification Gate -->
+              <rect x="16" y="204" width="1088" height="86" rx="4" fill="rgba(92,158,173,0.05)" stroke="rgba(92,158,173,0.22)"></rect>
+              <text x="26" y="220" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10">なぜ「ノイズではなく流星だ」と分かるのか (4段階 DSP ゲート / 32ms 刻み 65,536点 FFT)</text>
+
+              <g font-family="JetBrains Mono, -apple-system, sans-serif">
+                <rect x="28" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
+                <text x="40" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 1 · 狭帯域スパイク</text>
+                <text x="40" y="266" fill="#9E9B93" font-size="10">普段のピーク中央値より +6.0 dB 超</text>
+
+                <rect x="296" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
+                <text x="308" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 2 · 広帯域ノイズ棄却</text>
+                <text x="308" y="266" fill="#9E9B93" font-size="10">床全体が +4.5 dB 跳ねる家電・雷を除外</text>
+
+                <rect x="564" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
+                <text x="576" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 3 · 連続持続チェック</text>
+                <text x="576" y="266" fill="#9E9B93" font-size="10">連続 3フレーム (96 ms) 以上で確定</text>
+
+                <rect x="832" y="230" width="260" height="48" rx="4" fill="#1C1C1A" stroke="rgba(224,122,56,0.4)"></rect>
+                <text x="844" y="248" fill="#E07A38" font-size="10.5" font-weight="500">GATE 4 · 物理分類 &amp; 可聴化</text>
+                <text x="844" y="266" fill="#9E9B93" font-size="10">短/長/ヘッド判定 + 812.5 Hz WAV生成</text>
+              </g>
+
+              <!-- Phase 4: Output to S3 and Viewer -->
+              <line x1="784" y1="322" x2="1000" y2="322" stroke="#E07A38" stroke-width="2" marker-end="url(#meteorArrAccent)"></line>
+              <text x="892" y="314" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">イベント JSON + 音声 WAV → Garage S3 (meteor/)</text>
+              <text x="1008" y="338" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">マップ発光 · 大気圏落下 · 音再生</text>
+              <text x="390" y="326" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">大津 (360km)・豊川 (220km) の遠距離局は直接波も航空機反射も届きにくく、流星純度が極めて高い</text>
+            </svg>
+          </div>
+
+          <div class="meteor-station-guide mono-num">
+            <div class="meteor-station-guide-item">
+              <div class="meteor-station-guide-title"><span>大津 (JE3AKE)</span><span style="color:#D4A039;">360 km · 本命</span></div>
+              <div class="meteor-station-guide-desc">53.372 MHz / 50W。直接波到達外のため、受かれば長野・山梨上空の高純度流星。</div>
+            </div>
+            <div class="meteor-station-guide-item">
+              <div class="meteor-station-guide-title"><span>豊川 (JA2SDA)</span><span style="color:#D4A039;">220 km · 本命</span></div>
+              <div class="meteor-station-guide-desc">53.100 MHz / 50W (GPS同期)。富士・駿河湾上空の高度 100 km 反射を狙う。</div>
+            </div>
+            <div class="meteor-station-guide-item">
+              <div class="meteor-station-guide-title"><span>東村山 (JJ1RLQ)</span><span style="color:var(--text-muted);">25 km · 参考</span></div>
+              <div class="meteor-station-guide-desc">52.905 MHz / 50W。受信系の疎通確認用。近距離のため航空機反射も混入し得る。</div>
+            </div>
+            <div class="meteor-station-guide-item">
+              <div class="meteor-station-guide-title"><span>柏 (JS1TYO/1)</span><span style="color:var(--text-muted);">30 km · 参考</span></div>
+              <div class="meteor-station-guide-desc">53.7458 MHz / 10W。北東方向の補助監視および近距離フェージング比較用。</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="meteorTriviaSection" class="meteor-trivia-section" aria-label="流星電波観測の物理と豆知識">
+          <div class="meteor-card-header">
+            <span class="meteor-card-title">流星電波観測の読み解き ＆ 物理豆知識</span>
+            <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">HRO 53 MHz Forward Scatter · 高度 85–110 km</span>
+          </div>
+          <div class="meteor-trivia-grid">
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">01 // DAYTIME &amp; DAWN</span>
+              <div class="meteor-trivia-title">なぜ昼間や曇りでも流星が見えるのか</div>
+              <div class="meteor-trivia-text">53 MHz の電波は雲を素通りし太陽光の眩しさも受けません。さらに午前 6 時前後は地球の公転進行方向が真上を向くため、正面衝突する散発流星が増え、肉眼では見えない朝方が電波観測のピークになります。</div>
+            </div>
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">02 // WAVELENGTH LAW</span>
+              <div class="meteor-trivia-title">137 MHz ではなく 53 MHz を使う理由</div>
+              <div class="meteor-trivia-text">流星散乱の受信電力は波長の 3 乗、持続時間は波長の 2 乗に比例します。53 MHz は気象衛星の 137 MHz に比べ受信電力が約 17 倍 (+12 dB)、持続時間が約 6.7 倍も有利になる物理的なスイートスポットです。</div>
+            </div>
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">03 // PLASMA FREQUENCY</span>
+              <div class="meteor-trivia-title">短い「ピン」と長い「ボワァ」の境目</div>
+              <div class="meteor-trivia-text">電離柱の電子密度が 53 MHz の臨界値 (約 3.5×10¹³ 個/m³) 未満だと電波が透過しつつ散乱して一瞬で減衰します。臨界値を超えると空に金属棒が浮かんだように全反射し、数秒〜数十秒続くロングエコーになります。</div>
+            </div>
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">04 // BEATDOWN &amp; WIND</span>
+              <div class="meteor-trivia-title">音の正体は電波の変換、揺れは高度 100 km の風</div>
+              <div class="meteor-trivia-text">高度 100 km はほぼ真空で音波は届かないため、53 MHz 電波を 812.5 Hz へ下げて聴いています。ロングエコー中に音程が上下し「ワァン…」と揺れるのは、風速 50〜100 m/s の超高層風がプラズマ柱を流すドップラー効果です。</div>
+            </div>
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">05 // ASTEROID PARENT</span>
+              <div class="meteor-trivia-title">ふたご座流星群の親は「岩の小惑星」</div>
+              <div class="meteor-trivia-text">多くの流星群は氷の彗星が起源ですが、ふたご座流星群の母天体は太陽へ水星より近づく小惑星 (3200) ファエトンです。岩石質で密度が高いため大気奥深くまで耐え、明るい流星と強い電離柱を作りやすいのが特徴です。</div>
+            </div>
+            <div class="meteor-trivia-card">
+              <span class="meteor-trivia-num mono-num">06 // ASYMMETRIC PEAK</span>
+              <div class="meteor-trivia-title">極大は「ゆっくり増えて、ストンと落ちる」</div>
+              <div class="meteor-trivia-text">地球がダストの帯を横切るとき、ふたご座流星群は極大 (12/14 23:00 JST) に向け 1〜2 日かけてじわじわ増え、通過後は半日〜1 日で急減します。時間別グラフで地球がチリの帯を抜ける瞬間を追えます。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div><!-- /#wsMeteor -->
   </div><!-- /.workspace-shell -->
 
   <!-- Satellite Pass Replay & GIF Clipper Modal -->
@@ -4141,6 +5012,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         galactic: { pane: 'wsGalactic', tab: 'wsTabGalactic' },
         archive: { pane: 'wsArchive', tab: 'wsTabArchive' },
         analytics: { pane: 'wsAnalytics', tab: 'wsTabAnalytics' },
+        meteor: { pane: 'wsMeteor', tab: 'wsTabMeteor' },
       };
       if (!map[ws]) ws = 'console';
       Object.keys(map).forEach(k => {
@@ -4160,6 +5032,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         if (typeof galacticStopAnimation === 'function') galacticStopAnimation();
       }
+      if (ws !== 'meteor') {
+        if (typeof meteorPollTimer !== 'undefined' && meteorPollTimer) {
+          clearInterval(meteorPollTimer);
+          meteorPollTimer = null;
+        }
+        if (typeof meteorStopStageLoop === 'function') meteorStopStageLoop();
+      }
       if (ws === 'orbit') {
         renderMonthlyCalendar(orbitCalYear, orbitCalMonth);
       } else if (ws === 'galactic') {
@@ -4172,6 +5051,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         loadBackupStats();
       } else if (ws === 'analytics') {
         analyticsLoadReport(false);
+      } else if (ws === 'meteor') {
+        meteorFetchObservations();
+        if (!meteorPollTimer) {
+          meteorPollTimer = setInterval(meteorFetchObservations, 5000);
+        }
+        if (typeof meteorStartStageLoop === 'function') meteorStartStageLoop();
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -8112,6 +8997,1296 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
       svg.appendChild(nodeGroup);
     }
+
+    // =========================================================================
+    // 06 / Meteor HRO Monitor (Dark Instrument Polish)
+    // =========================================================================
+    let meteorPollTimer = null;
+    let meteorCachedData = null;
+    let meteorSelectedStation = 'otsu';
+    let meteorSelectedEventKey = null;
+    let meteorCurrentEventDetail = null;
+    let meteorKnownEventIds = new Set();
+    let meteorInitializedKnown = false;
+    let meteorAutoSoundEnabled = false;
+    let meteorStageRaf = null;
+    let meteorAnimState = null;
+    let meteorAudioBound = false;
+
+    const meteorGeoStations = {
+      tokyo: { name: '東京 RX', short: '東京', callsign: 'RX', lat: 35.6895, lon: 139.6917, isRx: true },
+      otsu: { name: '大津', short: '大津', callsign: 'JE3AKE', lat: 35.0045, lon: 135.8686, distKm: 360, far: true, region: '長野・山梨上空' },
+      toyokawa: { name: '豊川', short: '豊川', callsign: 'JA2SDA', lat: 34.8267, lon: 137.3767, distKm: 220, far: true, region: '富士・静岡上空' },
+      higashimurayama: { name: '東村山', short: '東村山', callsign: 'JJ1RLQ', lat: 35.7546, lon: 139.4685, distKm: 25, far: false, region: '東京西部 (近距離)' },
+      kashiwa: { name: '柏', short: '柏', callsign: 'JS1TYO/1', lat: 35.8676, lon: 139.9757, distKm: 30, far: false, region: '千葉北東 (近距離)' },
+    };
+
+    const meteorCoastPolylines = [
+      [
+        [135.0, 34.4], [135.35, 34.65], [135.42, 34.45], [135.15, 34.22], [135.2, 33.9],
+        [135.75, 33.45], [136.0, 33.7], [136.3, 34.05], [136.85, 34.35], [136.65, 34.65],
+        [136.9, 35.05], [136.95, 34.72], [137.25, 34.78], [137.65, 34.68], [138.22, 34.62],
+        [138.35, 34.98], [138.75, 35.1], [138.88, 34.62], [139.15, 35.15], [139.45, 35.32],
+        [139.68, 35.15], [139.65, 35.45], [139.85, 35.65], [140.08, 35.58], [139.82, 35.12],
+        [139.95, 34.92], [140.42, 35.2], [140.85, 35.72], [140.68, 36.15], [140.62, 36.55],
+        [140.82, 36.98], [141.02, 37.35],
+      ],
+      [
+        [135.0, 35.65], [135.45, 35.65], [135.75, 35.55], [136.05, 35.75], [136.22, 36.22],
+        [136.65, 36.65], [136.95, 37.3], [137.18, 36.82], [137.65, 36.95], [138.25, 37.18],
+        [138.72, 37.45], [139.05, 37.92],
+      ],
+    ];
+
+    const meteorBgStars = Array.from({ length: 52 }, (_, i) => ({
+      x: ((i * 73 + 19) % 100) / 100,
+      y: ((i * 41 + 11) % 76) / 100,
+      r: (i % 5 === 0) ? 1.2 : 0.75,
+      a: 0.16 + ((i * 29) % 36) / 100,
+    }));
+
+    function meteorSetupCanvas(canvas, fallbackW, fallbackH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(240, Math.round(rect.width || fallbackW));
+      const H = Math.max(120, Math.round(rect.height || fallbackH));
+      const targetW = Math.round(W * dpr);
+      const targetH = Math.round(H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W, H };
+    }
+
+    function meteorComputeGeminidsRadiant(dateObj) {
+      const latRad = 35.6895 * Math.PI / 180;
+      const lonDeg = 139.6917;
+      const raDeg = 112.0;
+      const decRad = 33.0 * Math.PI / 180;
+      const jd = (dateObj.getTime() / 86400000) + 2440587.5;
+      const d = jd - 2451545.0;
+      const gmst = (280.46061837 + 360.98564736629 * d) % 360;
+      const lstDeg = ((gmst + lonDeg) % 360 + 360) % 360;
+      const haRad = ((lstDeg - raDeg + 540) % 360 - 180) * Math.PI / 180;
+
+      const sinAlt = Math.sin(decRad) * Math.sin(latRad) + Math.cos(decRad) * Math.cos(latRad) * Math.cos(haRad);
+      const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+      const cosAzNum = Math.sin(decRad) - Math.sin(altRad) * Math.sin(latRad);
+      const cosAzDen = Math.max(1e-6, Math.cos(altRad) * Math.cos(latRad));
+      let azDeg = Math.acos(Math.max(-1, Math.min(1, cosAzNum / cosAzDen))) * 180 / Math.PI;
+      if (Math.sin(haRad) > 0) azDeg = 360 - azDeg;
+      return { elDeg: altRad * 180 / Math.PI, azDeg };
+    }
+
+    function meteorFormatSec(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function meteorBindAudioControls() {
+      if (meteorAudioBound) return;
+      const audioEl = document.getElementById('meteorEventAudio');
+      if (!audioEl) return;
+      meteorAudioBound = true;
+      const updateUi = () => {
+        const playBtn = document.getElementById('meteorAudioPlayBtn');
+        const fill = document.getElementById('meteorAudioSeekFill');
+        const timeEl = document.getElementById('meteorAudioTime');
+        const cur = audioEl.currentTime || 0;
+        const dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
+        if (playBtn) playBtn.textContent = audioEl.paused ? '再生' : '一時停止';
+        if (fill) fill.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
+        if (timeEl) timeEl.textContent = `${meteorFormatSec(cur)} / ${meteorFormatSec(dur)}`;
+      };
+      audioEl.addEventListener('timeupdate', updateUi);
+      audioEl.addEventListener('loadedmetadata', updateUi);
+      audioEl.addEventListener('play', updateUi);
+      audioEl.addEventListener('pause', updateUi);
+      audioEl.addEventListener('ended', updateUi);
+    }
+
+    function meteorToggleAudioPlayback() {
+      const audioEl = document.getElementById('meteorEventAudio');
+      if (!audioEl || !audioEl.src) return;
+      if (audioEl.paused) {
+        if (meteorCurrentEventDetail) {
+          meteorTriggerStageAnimation(meteorCurrentEventDetail, false);
+        }
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    function meteorSeekAudio(ev) {
+      const audioEl = document.getElementById('meteorEventAudio');
+      const bar = document.getElementById('meteorAudioSeekBar');
+      if (!audioEl || !bar || !isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+      const rect = bar.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      audioEl.currentTime = frac * audioEl.duration;
+    }
+
+    function meteorToggleAutoSound() {
+      meteorAutoSoundEnabled = !meteorAutoSoundEnabled;
+      const btn = document.getElementById('meteorAutoSoundBtn');
+      if (btn) {
+        btn.textContent = meteorAutoSoundEnabled ? '自動音声 ON' : '自動音声 OFF';
+        btn.style.borderColor = meteorAutoSoundEnabled ? 'var(--accent)' : '';
+        btn.style.color = meteorAutoSoundEnabled ? 'var(--accent)' : '';
+      }
+    }
+
+    function meteorTriggerStageAnimation(ev, playSound) {
+      if (!ev) return;
+      const env = ev.envelope || {};
+      const tArr = env.t_rel_sec || [];
+      const snrArr = env.snr_db || [];
+      const offArr = env.peak_offset_hz || [];
+      const dur = Math.max(1.4, Number(ev.duration_sec || 0.5) + 1.8);
+      const evDate = ev.detected_at_utc ? new Date(ev.detected_at_utc) : new Date();
+      const radiant = meteorComputeGeminidsRadiant(isNaN(evDate.getTime()) ? new Date() : evDate);
+
+      const steepnessDeg = radiant.elDeg > 8 ? Math.min(82, Math.max(18, radiant.elDeg)) : 46;
+      const dirSign = (radiant.azDeg >= 0 && radiant.azDeg < 180) ? -1 : 1;
+
+      let hash = 0;
+      const idStr = String(ev.event_id || ev.s3_key || 'm');
+      for (let i = 0; i < idStr.length; i++) hash = ((hash << 5) - hash + idStr.charCodeAt(i)) | 0;
+      const seedFrac = (Math.abs(hash) % 100) / 100;
+
+      meteorAnimState = {
+        event: ev,
+        startedAtMs: performance.now(),
+        totalDurSec: Math.min(12.0, dur),
+        tArr,
+        snrArr,
+        offArr,
+        radiant,
+        steepnessDeg,
+        dirSign,
+        seedFrac,
+      };
+
+      const badge = document.getElementById('meteorLiveBadge');
+      const badgeText = document.getElementById('meteorLiveBadgeText');
+      if (badge) badge.classList.add('alert');
+      if (badgeText) badgeText.textContent = `発光 · ${ev.callsign || ev.station_id}`;
+
+      if (playSound) {
+        const audioEl = document.getElementById('meteorEventAudio');
+        if (audioEl && ev.audio_s3_key) {
+          const url = '/api/meteor-audio?key=' + encodeURIComponent(ev.audio_s3_key);
+          if (audioEl.getAttribute('src') !== url) {
+            audioEl.src = url;
+          }
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        }
+      }
+    }
+
+    function meteorReplayActiveEvent(playSound) {
+      if (meteorCurrentEventDetail) {
+        meteorTriggerStageAnimation(meteorCurrentEventDetail, playSound);
+      }
+    }
+
+    function meteorStartStageLoop() {
+      meteorBindAudioControls();
+      if (meteorStageRaf) return;
+      const tick = (nowMs) => {
+        meteorDrawLiveMap(nowMs);
+        meteorDrawLiveSky(nowMs);
+        meteorStageRaf = requestAnimationFrame(tick);
+      };
+      meteorStageRaf = requestAnimationFrame(tick);
+    }
+
+    function meteorStopStageLoop() {
+      if (meteorStageRaf) {
+        cancelAnimationFrame(meteorStageRaf);
+        meteorStageRaf = null;
+      }
+    }
+
+    function meteorSampleEnvelopeAt(anim, tRelSec) {
+      const tArr = anim.tArr;
+      const snrArr = anim.snrArr;
+      const offArr = anim.offArr;
+      if (!tArr || tArr.length === 0) {
+        const active = tRelSec >= 0 && tRelSec <= Number(anim.event.duration_sec || 0.5);
+        return {
+          snr: active ? Number(anim.event.max_snr_db || 16) : 9.0,
+          offsetHz: Number(anim.event.peak_offset_hz || 0),
+          intensity: active ? 1.0 : 0.0,
+        };
+      }
+      let lo = 0, hi = tArr.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (tArr[mid] < tRelSec) lo = mid + 1;
+        else hi = mid;
+      }
+      const snr = snrArr[lo] ?? 9.0;
+      const offsetHz = offArr[lo] ?? 0.0;
+      const intensity = Math.max(0, Math.min(1, (snr - 10.5) / 11.5));
+      return { snr, offsetHz, intensity };
+    }
+
+    function meteorDrawLiveMap(nowMs) {
+      const canvas = document.getElementById('meteorMapCanvas');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 300);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      const lonMin = 134.8, lonMax = 141.6;
+      const latMin = 33.4, latMax = 37.6;
+      const proj = (lat, lon) => ({
+        x: ((lon - lonMin) / (lonMax - lonMin)) * W,
+        y: (1 - (lat - latMin) / (latMax - latMin)) * H,
+      });
+
+      // 経緯度ヘアライン
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.05)';
+      ctx.lineWidth = 1;
+      for (let lon = 135; lon <= 141; lon++) {
+        const p1 = proj(latMin, lon), p2 = proj(latMax, lon);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      for (let lat = 34; lat <= 37; lat++) {
+        const p1 = proj(lat, lonMin), p2 = proj(lat, lonMax);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+
+      // 海岸線
+      ctx.strokeStyle = 'rgba(158, 155, 147, 0.42)';
+      ctx.lineWidth = 1.25;
+      meteorCoastPolylines.forEach(line => {
+        ctx.beginPath();
+        line.forEach(([lon, lat], idx) => {
+          const p = proj(lat, lon);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+      });
+
+      const rx = proj(meteorGeoStations.tokyo.lat, meteorGeoStations.tokyo.lon);
+
+      // 北向き開口扇形
+      ctx.save();
+      ctx.fillStyle = 'rgba(234, 232, 225, 0.03)';
+      ctx.beginPath();
+      ctx.moveTo(rx.x, rx.y);
+      ctx.arc(rx.x, rx.y, 68, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      let activeStationId = null;
+      let animIntensity = 0;
+      let animProgress = 0;
+      if (meteorAnimState) {
+        const elapsed = (nowMs - meteorAnimState.startedAtMs) / 1000;
+        if (elapsed <= meteorAnimState.totalDurSec) {
+          activeStationId = meteorAnimState.event.station_id;
+          const sample = meteorSampleEnvelopeAt(meteorAnimState, elapsed - 0.35);
+          animIntensity = Math.max(sample.intensity, elapsed < 0.7 ? 0.65 : 0.2 * (1 - elapsed / meteorAnimState.totalDurSec));
+          animProgress = Math.max(0, Math.min(1, elapsed / Math.min(1.1, meteorAnimState.totalDurSec)));
+        } else {
+          const badge = document.getElementById('meteorLiveBadge');
+          const badgeText = document.getElementById('meteorLiveBadgeText');
+          if (badge && badge.classList.contains('alert')) {
+            badge.classList.remove('alert');
+            if (badgeText) badgeText.textContent = 'LIVE · 5s';
+          }
+        }
+      }
+
+      const selectedId = meteorCurrentEventDetail ? meteorCurrentEventDetail.station_id : null;
+
+      // 送信局ごとの楕円・伝搬パス
+      ['otsu', 'toyokawa', 'higashimurayama', 'kashiwa'].forEach(stId => {
+        const st = meteorGeoStations[stId];
+        const tx = proj(st.lat, st.lon);
+        const midX = (rx.x + tx.x) / 2;
+        const midY = (rx.y + tx.y) / 2;
+        const dx = rx.x - tx.x;
+        const dy = rx.y - tx.y;
+        const distPx = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        const isActive = activeStationId === stId;
+        const isSelected = !activeStationId && selectedId === stId;
+
+        const radX = st.far ? Math.max(34, distPx * 0.42) : 20;
+        const radY = st.far ? Math.max(18, distPx * 0.21) : 14;
+
+        ctx.save();
+        ctx.translate(midX, midY);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radX, radY, 0, 0, Math.PI * 2);
+        if (isActive) {
+          ctx.fillStyle = st.far
+            ? `rgba(212, 160, 57, ${(0.16 + 0.34 * animIntensity).toFixed(3)})`
+            : `rgba(224, 122, 56, ${(0.16 + 0.30 * animIntensity).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = st.far ? '#D4A039' : '#E07A38';
+          ctx.lineWidth = 1.8;
+        } else if (isSelected) {
+          ctx.fillStyle = 'rgba(212, 160, 57, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(212, 160, 57, 0.45)';
+          ctx.lineWidth = 1.2;
+        } else {
+          ctx.fillStyle = st.far ? 'rgba(92, 158, 173, 0.04)' : 'rgba(158, 155, 147, 0.02)';
+          ctx.fill();
+          ctx.strokeStyle = st.far ? 'rgba(92, 158, 173, 0.28)' : 'rgba(158, 155, 147, 0.16)';
+          ctx.lineWidth = 1;
+          if (!st.far) ctx.setLineDash([3, 3]);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 伝搬パス
+        ctx.save();
+        ctx.strokeStyle = isActive
+          ? `rgba(224, 122, 56, ${(0.5 + 0.45 * animIntensity).toFixed(3)})`
+          : isSelected
+          ? 'rgba(212, 160, 57, 0.35)'
+          : 'rgba(158, 155, 147, 0.14)';
+        ctx.lineWidth = isActive ? 1.6 : 1;
+        if (isActive) {
+          ctx.setLineDash([6, 4]);
+          ctx.lineDashOffset = -(nowMs * 0.04);
+        }
+        ctx.beginPath();
+        ctx.moveTo(tx.x, tx.y);
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(rx.x, rx.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // 流星閃光
+        if (isActive && meteorAnimState) {
+          const azRad = (meteorAnimState.radiant.azDeg + 180) * Math.PI / 180;
+          const streakLen = st.far ? 44 : 24;
+          const vx = Math.sin(azRad) * streakLen;
+          const vy = -Math.cos(azRad) * streakLen;
+          const sx = midX - vx * 0.5;
+          const sy = midY - vy * 0.5;
+          const hx = sx + vx * animProgress;
+          const hy = sy + vy * animProgress;
+
+          ctx.save();
+          ctx.strokeStyle = `rgba(234, 232, 225, ${(0.4 + 0.6 * animIntensity).toFixed(3)})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx + vx * Math.max(0, animProgress - 0.55), sy + vy * Math.max(0, animProgress - 0.55));
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#EAE8E1';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3 + 2 * animIntensity, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 送信局ドット
+        ctx.fillStyle = isActive ? '#E07A38' : (st.far ? '#5c9ead' : '#9E9B93');
+        ctx.beginPath();
+        ctx.arc(tx.x, tx.y, isActive ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 東京受信局ドット
+      ctx.fillStyle = '#4E9F76';
+      ctx.beginPath();
+      ctx.arc(rx.x, rx.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#EAE8E1';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 重ならない引き出し線ラベル配置
+      const labelSpecs = [
+        { id: 'otsu', dx: -10, dy: -16, align: 'left', text: '大津 JE3AKE' },
+        { id: 'toyokawa', dx: -8, dy: 20, align: 'center', text: '豊川 JA2SDA' },
+        { id: 'higashimurayama', dx: -44, dy: -34, align: 'right', text: '東村山 JJ1RLQ' },
+        { id: 'kashiwa', dx: 26, dy: -36, align: 'left', text: '柏 JS1TYO/1' },
+        { id: 'tokyo', dx: 24, dy: 28, align: 'left', text: '東京 RX' },
+      ];
+      ctx.font = '11px JetBrains Mono, monospace';
+      labelSpecs.forEach(spec => {
+        const st = meteorGeoStations[spec.id];
+        const pt = proj(st.lat, st.lon);
+        const lx = Math.max(10, Math.min(W - 10, pt.x + spec.dx));
+        const ly = Math.max(14, Math.min(H - 10, pt.y + spec.dy));
+        const highlight = activeStationId === spec.id || spec.id === 'tokyo';
+
+        // 近接3局のみ引き出し線を描画
+        if (spec.id === 'higashimurayama' || spec.id === 'kashiwa' || spec.id === 'tokyo') {
+          ctx.strokeStyle = 'rgba(234, 232, 225, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(lx, ly - 3);
+          ctx.stroke();
+        }
+        ctx.fillStyle = highlight ? '#EAE8E1' : '#9E9B93';
+        ctx.textAlign = spec.align;
+        ctx.fillText(spec.text, lx, ly);
+      });
+    }
+
+    function meteorDrawLiveSky(nowMs) {
+      const canvas = document.getElementById('meteorSkyCanvas');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 640, 300);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      meteorBgStars.forEach(s => {
+        ctx.fillStyle = `rgba(234, 232, 225, ${s.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const altToY = (altKm) => 18 + (1 - altKm / 130) * (H - 44);
+      const y110 = altToY(110);
+      const y85 = altToY(85);
+      const y0 = altToY(0);
+
+      // 高度 85〜110 km 流星発光層と地表シルエット (ラベルより先に描画)
+      ctx.fillStyle = 'rgba(234, 232, 225, 0.035)';
+      ctx.fillRect(52, y110, W - 64, y85 - y110);
+      ctx.fillStyle = '#141413';
+      ctx.fillRect(52, y0, W - 64, H - y0);
+
+      ctx.font = '11px JetBrains Mono, monospace';
+      [120, 100, 80, 50, 0].forEach(alt => {
+        const y = altToY(alt);
+        ctx.strokeStyle = alt === 100 ? 'rgba(224, 122, 56, 0.28)' : 'rgba(234, 232, 225, 0.08)';
+        ctx.setLineDash(alt === 0 ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(52, y);
+        ctx.lineTo(W - 12, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = alt === 100 ? '#E07A38' : '#9E9B93';
+        ctx.textAlign = 'right';
+        ctx.fillText(alt === 0 ? '0 km' : `${alt} km`, 46, y + 4);
+      });
+
+      const nowRadiant = meteorComputeGeminidsRadiant(new Date());
+      const radCap = document.getElementById('meteorRadiantCaption');
+      if (radCap) {
+        const stateText = nowRadiant.elDeg >= 60 ? '天頂付近'
+          : nowRadiant.elDeg >= 10 ? '上昇中'
+          : '地平線下・散発帯';
+        radCap.textContent = `ふたご座放射点 仰角 ${nowRadiant.elDeg.toFixed(1)}° / 方位 ${nowRadiant.azDeg.toFixed(0)}° (${stateText}) · 放射点と実測波形からの再現`;
+      }
+
+      const activeRad = meteorAnimState ? meteorAnimState.radiant : nowRadiant;
+      if (activeRad.elDeg > 0) {
+        const rx = 68 + (activeRad.azDeg / 360) * (W - 140);
+        const ry = 22 + (1 - Math.min(90, activeRad.elDeg) / 90) * (y85 - 26);
+        ctx.strokeStyle = 'rgba(212, 160, 57, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(rx - 10, ry); ctx.lineTo(rx + 10, ry);
+        ctx.moveTo(rx, ry - 10); ctx.lineTo(rx, ry + 10);
+        ctx.stroke();
+        ctx.fillStyle = '#D4A039';
+        ctx.textAlign = 'left';
+        ctx.fillText('ふたご座放射点', rx + 12, ry + 4);
+      }
+
+      if (!meteorAnimState) {
+        ctx.fillStyle = '#9E9B93';
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('高度 85–110 km 監視中 · 下の一覧から選択または新着を待機', W / 2, (y110 + y85) / 2 + 4);
+        return;
+      }
+
+      const elapsed = (nowMs - meteorAnimState.startedAtMs) / 1000;
+      const ev = meteorAnimState.event;
+      const dur = Math.max(0.25, Number(ev.duration_sec || 0.4));
+      const isPlaying = elapsed <= meteorAnimState.totalDurSec;
+      const tRel = isPlaying ? (elapsed - 0.35) : dur;
+      const sample = isPlaying
+        ? meteorSampleEnvelopeAt(meteorAnimState, tRel)
+        : { snr: Number(ev.max_snr_db || 15), offsetHz: Number(ev.peak_offset_hz || 0), intensity: 0.25 };
+
+      const angleRad = meteorAnimState.steepnessDeg * Math.PI / 180;
+      const startY = altToY(122);
+      const endY = altToY(ev.echo_class === 'LONG_OVERDENSE' ? 82 : 89);
+      const dropH = endY - startY;
+      const horizRun = (dropH / Math.max(0.35, Math.tan(angleRad))) * meteorAnimState.dirSign;
+      const centerX = 148 + meteorAnimState.seedFrac * (W - 296);
+      const x0 = centerX - horizRun * 0.5;
+      const y0m = startY;
+      const x1 = centerX + horizRun * 0.5;
+      const y1m = endY;
+
+      const entryDur = ev.echo_class === 'HEAD_ECHO_CANDIDATE' ? 0.32 : 0.48;
+      const headProg = isPlaying ? Math.max(0, Math.min(1, elapsed / entryDur)) : 1.0;
+      const fadeOut = isPlaying
+        ? Math.max(0.18, 1 - Math.max(0, tRel - dur) / 1.4)
+        : 0.22; // 再生終了後も静かな残光ゴーストを保持
+
+      const windElapsed = isPlaying ? elapsed : Math.min(3.0, dur);
+      const windAmp = Math.min(30, Math.abs(sample.offsetHz) * 0.07 + (ev.echo_class === 'LONG_OVERDENSE' ? windElapsed * 5.0 : windElapsed * 1.4));
+      const segments = 24;
+      const maxSeg = Math.max(2, Math.floor(segments * headProg));
+      const baseAlpha = Math.min(1, (0.28 + 0.72 * sample.intensity) * fadeOut);
+      const trailColor = ev.echo_class === 'LONG_OVERDENSE'
+        ? `rgba(212, 160, 57, ${baseAlpha.toFixed(3)})`
+        : ev.echo_class === 'HEAD_ECHO_CANDIDATE'
+        ? `rgba(201, 83, 75, ${baseAlpha.toFixed(3)})`
+        : `rgba(92, 158, 173, ${baseAlpha.toFixed(3)})`;
+
+      ctx.save();
+      ctx.strokeStyle = trailColor;
+      ctx.lineWidth = (ev.echo_class === 'LONG_OVERDENSE' ? 3.2 : 2.2) + Math.min(5, windElapsed * 1.2) * sample.intensity;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= maxSeg; i++) {
+        const u = i / segments;
+        const age = Math.max(0, windElapsed - u * entryDur);
+        const sway = Math.sin(u * Math.PI * 2.5 + windElapsed * 1.4) * windAmp * Math.min(1, age * 0.7) * Math.sin(u * Math.PI);
+        const px = x0 + (x1 - x0) * u + sway;
+        const py = y0m + (y1m - y0m) * u;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      if (isPlaying && (headProg < 1 || sample.intensity > 0.35)) {
+        ctx.strokeStyle = `rgba(234, 232, 225, ${(baseAlpha * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      if (isPlaying && headProg > 0 && headProg < 1) {
+        const hx = x0 + (x1 - x0) * headProg;
+        const hy = y0m + (y1m - y0m) * headProg;
+        ctx.fillStyle = '#EAE8E1';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3.8 + 2.8 * sample.intensity, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 静かな右上テレメトリ枠
+      ctx.fillStyle = 'rgba(20, 20, 19, 0.86)';
+      ctx.fillRect(W - 224, 12, 212, 64);
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(W - 224, 12, 212, 64);
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#EAE8E1';
+      ctx.fillText(`${ev.station_name || ev.station_id} (${ev.callsign || ''})`, W - 214, 29);
+      ctx.fillStyle = '#9E9B93';
+      ctx.fillText(isPlaying ? `t ${tRel.toFixed(2)} s · SNR ${sample.snr.toFixed(1)} dB` : `最大 ${Number(ev.max_snr_db || 0).toFixed(1)} dB · 持続 ${dur.toFixed(2)} s`, W - 214, 47);
+      ctx.fillStyle = '#E07A38';
+      ctx.fillText(`Δf ${sample.offsetHz >= 0 ? '+' : ''}${sample.offsetHz.toFixed(1)} Hz · 入射 ${meteorAnimState.steepnessDeg.toFixed(0)}°`, W - 214, 65);
+    }
+
+    function meteorColorRamp(norm) {
+      const v = Math.max(0, Math.min(1, norm));
+      // Warm Graphite (#0E0E0D) -> Deep Teal -> Amber -> Warm White
+      if (v < 0.25) {
+        const t = v / 0.25;
+        return [Math.round(14 + 14 * t), Math.round(14 + 34 * t), Math.round(13 + 45 * t)];
+      } else if (v < 0.58) {
+        const t = (v - 0.25) / 0.33;
+        return [Math.round(28 + 64 * t), Math.round(48 + 110 * t), Math.round(58 + 115 * t)];
+      } else if (v < 0.84) {
+        const t = (v - 0.58) / 0.26;
+        return [Math.round(92 + 120 * t), Math.round(158 + 2 * t), Math.round(173 - 116 * t)];
+      } else {
+        const t = (v - 0.84) / 0.16;
+        return [Math.round(212 + 22 * t), Math.round(160 + 72 * t), Math.round(57 + 168 * t)];
+      }
+    }
+
+    function meteorFormatJst(isoStr) {
+      if (!isoStr) return '--';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString('ja-JP', {
+        timeZone: 'Asia/Tokyo',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+    }
+
+    function meteorClassBadgeHtml(cls) {
+      if (cls === 'LONG_OVERDENSE') {
+        return '<span class="meteor-badge meteor-badge-long">長・オーバーデンス</span>';
+      }
+      if (cls === 'HEAD_ECHO_CANDIDATE') {
+        return '<span class="meteor-badge meteor-badge-head">ヘッドエコー候補</span>';
+      }
+      return '<span class="meteor-badge meteor-badge-short">短・アンダーデンス</span>';
+    }
+
+    function meteorUpdateGeminidsCountdown() {
+      const el = document.getElementById('meteorKpiGeminids');
+      if (!el) return;
+      const peakMs = Date.parse('2026-12-14T23:00:00+09:00');
+      const diffSec = Math.round((peakMs - Date.now()) / 1000);
+      const absSec = Math.abs(diffSec);
+      const days = Math.floor(absSec / 86400);
+      const hrs = Math.floor((absSec % 86400) / 3600);
+      const mins = Math.floor((absSec % 3600) / 60);
+      const pad2 = (n) => String(n).padStart(2, '0');
+      el.textContent = diffSec > 0 ? `${days}d ${pad2(hrs)}h ${pad2(mins)}m` : `+${days}d ${pad2(hrs)}h`;
+    }
+
+    async function meteorFetchObservations() {
+      meteorUpdateGeminidsCountdown();
+      meteorBindAudioControls();
+      try {
+        const res = await fetch('/api/meteor-observations');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        meteorCachedData = data;
+        meteorRenderDashboard(data);
+        const upd = document.getElementById('meteorLastUpdated');
+        if (upd) {
+          upd.textContent = meteorFormatJst(new Date().toISOString()) + ' JST';
+        }
+      } catch (err) {
+        const upd = document.getElementById('meteorLastUpdated');
+        if (upd) upd.textContent = '取得エラー: ' + err.message;
+      }
+    }
+
+    function meteorRenderDashboard(data) {
+      const events = data.events || [];
+      const counts = data.counts || {};
+      const total = counts.total || events.length || 0;
+      const cShort = counts.short_underdense || 0;
+      const cLong = counts.long_overdense || 0;
+      const cHead = counts.head_echo_candidate || 0;
+
+      const elTotal = document.getElementById('meteorKpiTotal');
+      const elBreak = document.getElementById('meteorKpiBreakdown');
+      const elPeak = document.getElementById('meteorKpiPeak');
+      const elLongest = document.getElementById('meteorKpiLongest');
+      const elStatus = document.getElementById('meteorKpiStatus');
+      const elFloor = document.getElementById('meteorKpiFloor');
+
+      if (elTotal) elTotal.textContent = String(total);
+      if (elBreak) elBreak.textContent = `短 ${cShort} · 長 ${cLong} · ヘッド ${cHead}`;
+
+      let maxSnr = null;
+      let maxDur = null;
+      events.forEach(ev => {
+        if (ev.max_snr_db != null && (maxSnr === null || ev.max_snr_db > maxSnr)) maxSnr = ev.max_snr_db;
+        if (ev.duration_sec != null && (maxDur === null || ev.duration_sec > maxDur)) maxDur = ev.duration_sec;
+      });
+      if (elPeak) elPeak.textContent = maxSnr !== null ? `${maxSnr.toFixed(1)} dB` : '-- dB';
+      if (elLongest) elLongest.textContent = maxDur !== null ? `最長持続 ${maxDur.toFixed(2)} s` : '最長持続 -- s';
+
+      const latestSum = data.latest_summary || null;
+      if (latestSum && latestSum.stations && latestSum.stations.length > 0) {
+        const avgFloor = latestSum.stations.reduce((acc, s) => acc + Number(s.avg_noise_floor_db || 0), 0) / latestSum.stations.length;
+        if (elStatus) elStatus.textContent = `${latestSum.stations.length}局 稼働中`;
+        if (elFloor) elFloor.textContent = `53.350 MHz · 平均フロア ${avgFloor.toFixed(1)} dB`;
+      } else {
+        if (elStatus) elStatus.textContent = total > 0 ? '受信中' : 'サマリ待機';
+        if (elFloor) elFloor.textContent = '53.350 MHz · 1.024 MSPS';
+      }
+
+      meteorRenderFluxChart(data.hourly_flux || []);
+      meteorRenderStationTabs(latestSum);
+      meteorRenderRollingWaterfall(latestSum);
+      meteorRenderEventList();
+      meteorUpdateGlobalInsight(events, latestSum);
+
+      let newlyArrived = null;
+      if (meteorInitializedKnown) {
+        for (const ev of events) {
+          if (ev.event_id && !meteorKnownEventIds.has(ev.event_id)) {
+            newlyArrived = ev;
+            break;
+          }
+        }
+      }
+      events.forEach(ev => { if (ev.event_id) meteorKnownEventIds.add(ev.event_id); });
+      meteorInitializedKnown = true;
+
+      if (newlyArrived && newlyArrived.s3_key) {
+        meteorSelectEvent(encodeURIComponent(newlyArrived.s3_key), meteorAutoSoundEnabled);
+      } else if (data.latest_event && (!meteorSelectedEventKey || !events.some(e => e.s3_key === meteorSelectedEventKey))) {
+        meteorSelectedEventKey = data.latest_event.s3_key || null;
+        meteorRenderEventDetail(data.latest_event, false);
+      }
+    }
+
+    function meteorBuildContinuousHourly(hourly) {
+      const map = new Map();
+      (hourly || []).forEach(h => map.set(h.hour_jst, h));
+      const nowJstMs = Date.now() + 9 * 3600 * 1000;
+      const nowHourFloor = Math.floor(nowJstMs / 3600000) * 3600000;
+      let startMs = nowHourFloor - 11 * 3600000;
+      if (hourly && hourly.length > 0) {
+        const firstIso = hourly[0].hour_jst.replace(' ', 'T') + ':00Z';
+        const parsed = Date.parse(firstIso);
+        if (!isNaN(parsed)) {
+          startMs = Math.min(startMs, parsed);
+          startMs = Math.max(startMs, nowHourFloor - 23 * 3600000);
+        }
+      }
+      const out = [];
+      for (let t = startMs; t <= nowHourFloor; t += 3600000) {
+        const d = new Date(t);
+        const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:00`;
+        const hit = map.get(key);
+        out.push({
+          hour_jst: key,
+          short_underdense: hit ? (hit.short_underdense || 0) : 0,
+          long_overdense: hit ? (hit.long_overdense || 0) : 0,
+          head_echo_candidate: hit ? (hit.head_echo_candidate || 0) : 0,
+        });
+      }
+      return out;
+    }
+
+    function meteorRenderFluxChart(hourly) {
+      const canvas = document.getElementById('meteorFluxCanvas');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 640, 220);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 40, padR = 16, padT = 16, padB = 32;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const series = meteorBuildContinuousHourly(hourly);
+
+      let maxVal = 4;
+      series.forEach(h => {
+        const sum = h.short_underdense + h.long_overdense + h.head_echo_candidate;
+        if (sum > maxVal) maxVal = sum;
+      });
+      maxVal = Math.ceil(maxVal * 1.2);
+
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px JetBrains Mono, monospace';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        const labelVal = Math.round(maxVal * (1 - g / 4));
+        ctx.fillStyle = '#9E9B93';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(labelVal), padL - 8, y + 4);
+      }
+
+      const step = plotW / Math.max(1, series.length);
+      const barW = Math.max(6, Math.min(22, step * 0.56));
+
+      series.forEach((h, i) => {
+        const x = padL + i * step + (step - barW) / 2;
+        let curY = padT + plotH;
+        const drawSeg = (cnt, color) => {
+          if (cnt <= 0) return;
+          const bh = (cnt / maxVal) * plotH;
+          curY -= bh;
+          ctx.fillStyle = color;
+          ctx.fillRect(x, curY, barW, bh);
+        };
+        drawSeg(h.short_underdense, '#5c9ead');
+        drawSeg(h.long_overdense, '#D4A039');
+        drawSeg(h.head_echo_candidate, '#C9534B');
+
+        if (h.hour_jst === '2026-12-14 23:00') {
+          ctx.strokeStyle = '#E07A38';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x + barW / 2, padT);
+          ctx.lineTo(x + barW / 2, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#E07A38';
+          ctx.textAlign = 'center';
+          ctx.fillText('極大', x + barW / 2, padT - 4);
+        }
+
+        const labelStep = Math.max(1, Math.ceil(series.length / 6));
+        if (i % labelStep === 0 || i === series.length - 1) {
+          ctx.fillStyle = '#9E9B93';
+          ctx.textAlign = 'center';
+          const shortLbl = h.hour_jst.slice(11, 13) + 'h';
+          ctx.fillText(shortLbl, x + barW / 2, H - 10);
+        }
+      });
+    }
+
+    function meteorRenderStationTabs(latestSum) {
+      const wrap = document.getElementById('meteorStationTabs');
+      if (!wrap) return;
+      const stations = (latestSum && latestSum.stations) ? latestSum.stations : [
+        { station_id: 'otsu', callsign: 'JE3AKE', station_name: '大津' },
+        { station_id: 'toyokawa', callsign: 'JA2SDA', station_name: '豊川' },
+        { station_id: 'higashimurayama', callsign: 'JJ1RLQ', station_name: '東村山' },
+        { station_id: 'kashiwa', callsign: 'JS1TYO/1', station_name: '柏' },
+      ];
+      if (!stations.some(s => s.station_id === meteorSelectedStation)) {
+        meteorSelectedStation = stations[0].station_id;
+      }
+      wrap.innerHTML = stations.map(s => {
+        const active = s.station_id === meteorSelectedStation ? ' active' : '';
+        const shortName = (meteorGeoStations[s.station_id] && meteorGeoStations[s.station_id].short) || s.station_name;
+        return `<button type="button" class="meteor-station-btn${active}" title="${s.station_name} (${s.callsign})" onclick="meteorSelectStation('${s.station_id}')">${shortName}</button>`;
+      }).join('');
+    }
+
+    function meteorSelectStation(stId) {
+      meteorSelectedStation = stId;
+      if (meteorCachedData) {
+        meteorRenderStationTabs(meteorCachedData.latest_summary);
+        meteorRenderRollingWaterfall(meteorCachedData.latest_summary);
+      }
+    }
+
+    function meteorRenderRollingWaterfall(latestSum) {
+      const canvas = document.getElementById('meteorRollingCanvas');
+      const metaEl = document.getElementById('meteorRollingMeta');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 600, 220);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      if (!latestSum || !latestSum.stations) {
+        ctx.fillStyle = '#9E9B93';
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('10分間ウォーターフォール待機中', W / 2, H / 2);
+        return;
+      }
+
+      const st = latestSum.stations.find(s => s.station_id === meteorSelectedStation) || latestSum.stations[0];
+      const grid = (st && st.rolling_waterfall_db) ? st.rolling_waterfall_db : [];
+      if (grid.length === 0 || grid[0].length === 0) {
+        ctx.fillStyle = '#9E9B93';
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('スペクトルデータなし', W / 2, H / 2);
+        return;
+      }
+
+      const padL = 56, padR = 12, padT = 12, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const nCols = grid.length;
+      const nBins = grid[0].length;
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = nCols;
+      offCanvas.height = nBins;
+      const offCtx = offCanvas.getContext('2d');
+      const img = offCtx.createImageData(nCols, nBins);
+      for (let t = 0; t < nCols; t++) {
+        const row = grid[t];
+        for (let b = 0; b < nBins; b++) {
+          const norm = (row[b] - 2.0) / 18.0;
+          const [r, g, bl] = meteorColorRamp(norm);
+          const yIdx = nBins - 1 - b;
+          const p = (yIdx * nCols + t) * 4;
+          img.data[p] = r;
+          img.data[p + 1] = g;
+          img.data[p + 2] = bl;
+          img.data[p + 3] = 255;
+        }
+      }
+      offCtx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(offCanvas, padL, padT, plotW, plotH);
+
+      const midY = padT + plotH / 2;
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.2)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(padL + plotW, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#9E9B93';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('+600Hz', padL - 6, padT + 10);
+      ctx.fillText('0Hz', padL - 6, midY + 4);
+      ctx.fillText('-600Hz', padL - 6, padT + plotH);
+
+      ctx.textAlign = 'left';
+      ctx.fillText(meteorFormatJst(latestSum.window_start_utc).slice(6), padL, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(meteorFormatJst(latestSum.window_end_utc).slice(6), padL + plotW, H - 8);
+
+      if (metaEl) {
+        metaEl.textContent = `${st.station_name} (${st.callsign} · ${(st.nominal_freq_hz / 1e6).toFixed(4)} MHz) · フロア ${Number(st.avg_noise_floor_db).toFixed(1)} dB · 最大 ${Number(st.max_snr_db).toFixed(1)} dB`;
+      }
+    }
+
+    function meteorRenderEventList() {
+      const container = document.getElementById('meteorEventList');
+      if (!container) return;
+      const filter = (document.getElementById('meteorStationFilter') || {}).value || 'ALL';
+      const allEvents = (meteorCachedData && meteorCachedData.events) ? meteorCachedData.events : [];
+      const filtered = filter === 'ALL' ? allEvents : allEvents.filter(e => e.station_id === filter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem; padding:12px;">該当する流星エコーはまだありません</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(ev => {
+        const active = ev.s3_key === meteorSelectedEventKey ? ' active' : '';
+        return `
+          <div class="meteor-event-item${active}" onclick="meteorSelectEvent('${encodeURIComponent(ev.s3_key)}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="mono-num" style="font-size:0.8rem; font-weight:500; color:var(--text-primary);">${meteorFormatJst(ev.detected_at_utc)}</span>
+              ${meteorClassBadgeHtml(ev.echo_class)}
+            </div>
+            <div class="mono-num" style="font-size:0.75rem; color:var(--text-secondary); display:flex; justify-content:space-between; gap:8px;">
+              <span>${ev.station_name || ev.station_id} (${ev.callsign || ''})</span>
+              <span>${Number(ev.max_snr_db).toFixed(1)} dB · ${Number(ev.duration_sec).toFixed(2)} s</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function meteorSelectEvent(encodedKey, playSound = false) {
+      const key = decodeURIComponent(encodedKey);
+      meteorSelectedEventKey = key;
+      meteorRenderEventList();
+      try {
+        const res = await fetch('/api/meteor-event?key=' + encodeURIComponent(key));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const ev = await res.json();
+        meteorRenderEventDetail(ev, playSound);
+      } catch (err) {
+        const meta = document.getElementById('meteorDetailMeta');
+        if (meta) meta.textContent = '読み込み失敗: ' + err.message;
+      }
+    }
+
+    function meteorRenderEventDetail(ev, playSound = false) {
+      meteorCurrentEventDetail = ev;
+      meteorBindAudioControls();
+      const titleEl = document.getElementById('meteorDetailTitle');
+      const badgeEl = document.getElementById('meteorDetailBadge');
+      const metaEl = document.getElementById('meteorDetailMeta');
+      const audioEl = document.getElementById('meteorEventAudio');
+      const playBtn = document.getElementById('meteorAudioPlayBtn');
+      const dlLink = document.getElementById('meteorAudioDownload');
+      const fill = document.getElementById('meteorAudioSeekFill');
+      const timeEl = document.getElementById('meteorAudioTime');
+
+      if (titleEl) {
+        titleEl.textContent = `${ev.station_name || ev.station_id} (${ev.callsign || ''}) · ${meteorFormatJst(ev.detected_at_utc)}`;
+      }
+      if (badgeEl) {
+        badgeEl.innerHTML = meteorClassBadgeHtml(ev.echo_class);
+      }
+      if (metaEl) {
+        const off = Number(ev.peak_offset_hz || 0);
+        const offStr = `${off >= 0 ? '+' : ''}${off.toFixed(1)} Hz`;
+        metaEl.textContent = `持続 ${Number(ev.duration_sec).toFixed(2)} s · 最大 ${Number(ev.max_snr_db).toFixed(1)} dB (+${Number(ev.max_excess_snr_db).toFixed(1)} dB) · 偏移 ${offStr} · 幅 ${Number(ev.doppler_span_hz).toFixed(1)} Hz`;
+      }
+      if (audioEl && ev.audio_s3_key) {
+        const audioUrl = '/api/meteor-audio?key=' + encodeURIComponent(ev.audio_s3_key);
+        if (audioEl.getAttribute('src') !== audioUrl) {
+          audioEl.src = audioUrl;
+          audioEl.load();
+          if (fill) fill.style.width = '0%';
+          if (timeEl) timeEl.textContent = '0:00 / 0:00';
+        }
+        if (playBtn) {
+          playBtn.disabled = false;
+          playBtn.textContent = '再生';
+        }
+        if (dlLink) {
+          dlLink.href = audioUrl;
+          dlLink.style.display = 'inline-block';
+        }
+      }
+
+      meteorDrawEventWaterfall(ev.waterfall || {});
+      meteorDrawEventEnvelope(ev.envelope || {});
+      meteorUpdateEventInsight(ev);
+      meteorTriggerStageAnimation(ev, playSound);
+    }
+
+    function meteorUpdateGlobalInsight(events, latestSum) {
+      const purityEl = document.getElementById('meteorPurityMeta');
+      const textEl = document.getElementById('meteorGlobalInsightText');
+      if (!textEl) return;
+
+      const farIds = new Set(['otsu', 'toyokawa']);
+      let farCount = 0;
+      let nearCount = 0;
+      let otsuCount = 0;
+      let toyokawaCount = 0;
+      let longCount = 0;
+      (events || []).forEach(ev => {
+        if (farIds.has(ev.station_id)) {
+          farCount += 1;
+          if (ev.station_id === 'otsu') otsuCount += 1;
+          if (ev.station_id === 'toyokawa') toyokawaCount += 1;
+        } else {
+          nearCount += 1;
+        }
+        if (ev.echo_class === 'LONG_OVERDENSE') longCount += 1;
+      });
+
+      if (purityEl) {
+        purityEl.textContent = `遠距離高純度 ${farCount} 件 (大津 ${otsuCount} / 豊川 ${toyokawaCount}) · 近距離参考 ${nearCount} 件`;
+      }
+
+      const nowRad = meteorComputeGeminidsRadiant(new Date());
+      const peakMs = Date.parse('2026-12-14T23:00:00+09:00');
+      const hoursToPeak = (peakMs - Date.now()) / 3600000;
+
+      let phaseNote = '';
+      if (hoursToPeak > 36) {
+        phaseNote = `極大の約 ${Math.round(hoursToPeak / 24)} 日前（ベースライン収集期）です。現在の出現数が平常時の散発流星レベルとなり、12/13 夜以降の増加カーブを比較する基準になります。`;
+      } else if (hoursToPeak > 6) {
+        phaseNote = `極大まであと ${Math.round(hoursToPeak)} 時間（上昇カーブ突入期）です。時間別出現数グラフの立ち上がりと、大津・豊川でのロングエコー増加に注目してください。`;
+      } else if (hoursToPeak >= -12) {
+        phaseNote = 'ふたご座流星群の極大ピーク帯です。地球が小惑星ファエトンのダスト帯中心を横断しており、高純度な遠距離エコーと長いオーバーデンス反射が集中しやすい時間帯です。';
+      } else {
+        phaseNote = '極大通過後の急減フェーズです。ふたご座流星群特有の非対称なダスト分布により、極大前より速いペースで出現数が平常レベルへ戻っていきます。';
+      }
+
+      const radNote = nowRad.elDeg > 10
+        ? `現在ふたご座放射点は仰角 ${nowRad.elDeg.toFixed(0)}° に昇っており、群流星が直接降り注ぐ条件です。`
+        : `現在ふたご座放射点は地平線下 (仰角 ${nowRad.elDeg.toFixed(0)}°) のため、いま入るエコーは主に太陽系を漂う散発流星です。`;
+
+      const farNote = farCount > 0
+        ? `すでに直接波が届かない遠距離局 (大津・豊川) で ${farCount} 件の前方散乱を捕捉済みです。`
+        : '遠距離局 (大津・豊川) での高純度流星エコーを待機中です。';
+
+      textEl.textContent = `${farNote}${radNote}${phaseNote}`;
+    }
+
+    function meteorUpdateEventInsight(ev) {
+      const scaleEl = document.getElementById('meteorInsightScale');
+      const originEl = document.getElementById('meteorInsightOrigin');
+      const windEl = document.getElementById('meteorInsightWind');
+      if (!scaleEl || !originEl || !windEl || !ev) return;
+
+      const dur = Number(ev.duration_sec || 0);
+      const snr = Number(ev.max_snr_db || 0);
+      const span = Number(ev.doppler_span_hz || 0);
+      const drift = Number(ev.doppler_drift_hz_per_sec || 0);
+      const off = Number(ev.peak_offset_hz || 0);
+      const st = meteorGeoStations[ev.station_id] || { distKm: 0, far: false, region: '不明' };
+
+      // 1. 電離規模とプラズマ密度
+      if (ev.echo_class === 'HEAD_ECHO_CANDIDATE') {
+        scaleEl.textContent = `周波数掃引幅 ${span.toFixed(0)} Hz (変化率 ${drift.toFixed(0)} Hz/s) の急峻な偏移を検出。高速突入する流星体先端の球状プラズマ反射、または近接移動体による急速な経路長変化を示唆します。`;
+      } else if (ev.echo_class === 'LONG_OVERDENSE') {
+        scaleEl.textContent = `持続 ${dur.toFixed(2)} s · 最大 ${snr.toFixed(1)} dB。臨界電子密度 (約 3.5×10¹³ /m³) を超えて金属棒のように全反射するオーバーデンス・エコーで、小石〜豆粒クラスの明るい流星体に相当します。`;
+      } else {
+        scaleEl.textContent = `持続 ${dur.toFixed(2)} s · 最大 ${snr.toFixed(1)} dB。砂粒クラス (約 1 mm 以下) の流星体によるアンダーデンス・エコーで、電離柱が高度 100 km の大気へ両極性拡散して素早く減衰したことを示します。`;
+      }
+
+      // 2. 空域と起源 (遠距離純度 + 検出時刻の放射点仰角)
+      const evDate = ev.detected_at_utc ? new Date(ev.detected_at_utc) : new Date();
+      const rad = meteorComputeGeminidsRadiant(isNaN(evDate.getTime()) ? new Date() : evDate);
+      const pureText = st.far
+        ? `距離 ${st.distKm} km の遠距離局のため直接波は届かず流星純度が極めて高く、${st.region} (高度約 100 km) での前方散乱を示唆。`
+        : `距離 ${st.distKm} km の近距離局 (${st.region}) のため、高空の流星反射に加えて航空機フラッターや局地フェージングが混入し得ます。`;
+      const radText = rad.elDeg > 5
+        ? `検出時刻のふたご座放射点は仰角 ${rad.elDeg.toFixed(1)}° にあり、ふたご座流星群の有力候補です。`
+        : `検出時刻のふたご座放射点は地平線下 (仰角 ${rad.elDeg.toFixed(1)}°) のため、散発流星 (スポラディック) の可能性が高いです。`;
+      originEl.textContent = `${pureText}${radText}`;
+
+      // 3. 超高層風・ドップラー偏移 (53.35 MHz では λ/2 ≈ 2.81 m/s per Hz)
+      const windEstMs = Math.abs(span) * 2.81;
+      if (span <= 20) {
+        windEl.textContent = `ドップラー幅 ${span.toFixed(1)} Hz (FFT 1 ビン相当 · 偏移 ${off >= 0 ? '+' : ''}${off.toFixed(1)} Hz) で極めて安定した反射。短時間のため超高層風による電離柱の歪みはまだ顕著化していません。`;
+      } else if (ev.echo_class === 'LONG_OVERDENSE') {
+        windEl.textContent = `ドップラー幅 ${span.toFixed(1)} Hz (視線速度換算の目安 約 ${Math.min(180, windEstMs).toFixed(0)} m/s)。高度 100 km の超高層風によって電離柱が流され変形している兆候を読み取れます。`;
+      } else {
+        windEl.textContent = `ドップラー幅 ${span.toFixed(1)} Hz · 傾き ${drift.toFixed(0)} Hz/s。反射点の急速な移動による経路長変化が捉えられています。`;
+      }
+    }
+
+    function meteorDrawEventWaterfall(wf) {
+      const canvas = document.getElementById('meteorDetailWfCanvas');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 760, 220);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      const grid = wf.snr_grid_db || [];
+      const times = wf.t_rel_sec || [];
+      const freqs = wf.freq_offset_hz || [];
+      if (grid.length === 0 || grid[0].length === 0) {
+        ctx.fillStyle = '#9E9B93';
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ウォーターフォールデータなし', W / 2, H / 2);
+        return;
+      }
+
+      const padL = 58, padR = 14, padT = 12, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const nT = grid.length;
+      const nF = grid[0].length;
+
+      const off = document.createElement('canvas');
+      off.width = nT;
+      off.height = nF;
+      const offCtx = off.getContext('2d');
+      const img = offCtx.createImageData(nT, nF);
+      for (let t = 0; t < nT; t++) {
+        const row = grid[t];
+        for (let f = 0; f < nF; f++) {
+          const norm = (row[f] - 1.0) / 21.0;
+          const [r, g, b] = meteorColorRamp(norm);
+          const yIdx = nF - 1 - f;
+          const idx = (yIdx * nT + t) * 4;
+          img.data[idx] = r;
+          img.data[idx + 1] = g;
+          img.data[idx + 2] = b;
+          img.data[idx + 3] = 255;
+        }
+      }
+      offCtx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off, padL, padT, plotW, plotH);
+
+      const midY = padT + plotH / 2;
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.2)';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(padL + plotW, midY);
+      ctx.stroke();
+
+      const tMin = times[0] ?? 0;
+      const tMax = times[times.length - 1] ?? 1;
+      if (tMax > tMin && tMin <= 0 && tMax >= 0) {
+        const x0 = padL + ((0 - tMin) / (tMax - tMin)) * plotW;
+        ctx.strokeStyle = 'rgba(224, 122, 56, 0.75)';
+        ctx.beginPath();
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      const fMin = freqs[0] ?? -1000;
+      const fMax = freqs[freqs.length - 1] ?? 1000;
+      ctx.fillStyle = '#9E9B93';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`+${Math.round(fMax)}Hz`, padL - 6, padT + 10);
+      ctx.fillText('0Hz', padL - 6, midY + 4);
+      ctx.fillText(`${Math.round(fMin)}Hz`, padL - 6, padT + plotH);
+
+      ctx.textAlign = 'left';
+      ctx.fillText(`${tMin.toFixed(1)} s`, padL, H - 8);
+      ctx.textAlign = 'center';
+      ctx.fillText('t = 0 s (検出開始)', padL + plotW / 2, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(`+${tMax.toFixed(1)} s`, padL + plotW, H - 8);
+    }
+
+    function meteorDrawEventEnvelope(env) {
+      const canvas = document.getElementById('meteorDetailEnvCanvas');
+      if (!canvas) return;
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 760, 164);
+      ctx.fillStyle = '#0E0E0D';
+      ctx.fillRect(0, 0, W, H);
+
+      const times = env.t_rel_sec || [];
+      const snrs = env.snr_db || [];
+      const offs = env.peak_offset_hz || [];
+      if (times.length < 2) return;
+
+      const padL = 58, padR = 56, padT = 14, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const tMin = times[0];
+      const tMax = Math.max(times[times.length - 1], tMin + 0.1);
+      const maxSnr = Math.max(20, ...snrs);
+      const minSnr = Math.min(4, ...snrs);
+
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.08)';
+      ctx.font = '11px JetBrains Mono, monospace';
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (plotH * g) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        const v = maxSnr - ((maxSnr - minSnr) * g) / 3;
+        ctx.fillStyle = '#9E9B93';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${v.toFixed(0)} dB`, padL - 6, y + 4);
+      }
+
+      ctx.strokeStyle = '#5c9ead';
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      times.forEach((t, i) => {
+        const x = padL + ((t - tMin) / (tMax - tMin)) * plotW;
+        const y = padT + (1 - (snrs[i] - minSnr) / Math.max(1, maxSnr - minSnr)) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#E07A38';
+      times.forEach((t, i) => {
+        if ((env.excess_snr_db && env.excess_snr_db[i] >= 3.0) || snrs[i] >= 13.0) {
+          const x = padL + ((t - tMin) / (tMax - tMin)) * plotW;
+          const clampedOff = Math.max(-1000, Math.min(1000, offs[i] || 0));
+          const y = padT + (0.5 - clampedOff / 2000) * plotH;
+          ctx.fillRect(x - 2, y - 2, 4, 4);
+        }
+      });
+
+      ctx.fillStyle = '#E07A38';
+      ctx.textAlign = 'left';
+      ctx.fillText('+1 kHz', W - padR + 6, padT + 9);
+      ctx.fillText('0 Hz', W - padR + 6, padT + plotH / 2 + 4);
+      ctx.fillText('-1 kHz', W - padR + 6, padT + plotH);
+    }
   </script>
 </body>
 </html>
@@ -10331,6 +12506,159 @@ def fetch_galactic_observations(
     }
 
 
+def _list_s3_keys_paginated(s3_client, bucket: str, prefix: str) -> List[Dict[str, Any]]:
+    """S3 プレフィックス配下のオブジェクト一覧をページネーション対応で全件取得"""
+    items: List[Dict[str, Any]] = []
+    continuation_token = None
+    while True:
+        kwargs: Dict[str, Any] = {"Bucket": bucket, "Prefix": prefix}
+        if continuation_token:
+            kwargs["ContinuationToken"] = continuation_token
+        resp = s3_client.list_objects_v2(**kwargs)
+        items.extend(resp.get("Contents", []))
+        if not resp.get("IsTruncated"):
+            break
+        continuation_token = resp.get("NextContinuationToken")
+    return items
+
+
+def fetch_meteor_observations(
+    s3_client,
+    bucket: str,
+    event_limit: int = 120,
+    summary_limit: int = 24,
+) -> Dict[str, Any]:
+    """
+    S3 の meteor/ 配下から流星イベント JSON および 10 分サマリ JSON を並列フェッチして集計。
+    """
+    events_meta: List[Dict[str, Any]] = []
+    latest_event: Optional[Dict[str, Any]] = None
+    latest_summary: Optional[Dict[str, Any]] = None
+    hourly_buckets: Dict[str, Dict[str, int]] = {}
+    counts = {
+        "total": 0,
+        "short_underdense": 0,
+        "long_overdense": 0,
+        "head_echo_candidate": 0,
+    }
+
+    try:
+        all_items = _list_s3_keys_paginated(s3_client, bucket, "meteor/")
+        event_items = [it for it in all_items if "/events/" in it["Key"] and it["Key"].endswith(".json")]
+        summary_items = [it for it in all_items if "/summaries/" in it["Key"] and it["Key"].endswith(".json")]
+
+        event_items.sort(key=lambda x: x["LastModified"], reverse=True)
+        summary_items.sort(key=lambda x: x["LastModified"], reverse=True)
+
+        selected_event_keys = [it["Key"] for it in event_items[:event_limit]]
+        selected_summary_keys = [it["Key"] for it in summary_items[:summary_limit]]
+
+        def fetch_json(key: str):
+            try:
+                obj = s3_client.get_object(Bucket=bucket, Key=key)
+                data = json.loads(obj["Body"].read().decode("utf-8"))
+                data["s3_key"] = key
+                return data
+            except Exception:
+                return None
+
+        fetch_targets = selected_event_keys + selected_summary_keys[:1]
+        fetched_map: Dict[str, Dict[str, Any]] = {}
+        if fetch_targets:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(16, len(fetch_targets))) as executor:
+                for k, res in zip(fetch_targets, executor.map(fetch_json, fetch_targets)):
+                    if res is not None:
+                        fetched_map[k] = res
+
+        if selected_summary_keys and selected_summary_keys[0] in fetched_map:
+            latest_summary = fetched_map[selected_summary_keys[0]]
+
+        jst_tz = timezone(timedelta(hours=9))
+        for idx, key in enumerate(selected_event_keys):
+            ev = fetched_map.get(key)
+            if not ev:
+                continue
+            if idx == 0:
+                latest_event = ev
+
+            echo_cls = ev.get("echo_class", "SHORT_UNDERDENSE")
+            counts["total"] += 1
+            if echo_cls == "LONG_OVERDENSE":
+                counts["long_overdense"] += 1
+            elif echo_cls == "HEAD_ECHO_CANDIDATE":
+                counts["head_echo_candidate"] += 1
+            else:
+                counts["short_underdense"] += 1
+
+            detected_iso = ev.get("detected_at_utc", "")
+            try:
+                dt_utc = datetime.fromisoformat(detected_iso.replace("Z", "+00:00"))
+                if dt_utc.tzinfo is None:
+                    dt_utc = dt_utc.replace(tzinfo=timezone.utc)
+                hour_jst = dt_utc.astimezone(jst_tz).strftime("%Y-%m-%d %H:00")
+                b = hourly_buckets.setdefault(
+                    hour_jst,
+                    {"short_underdense": 0, "long_overdense": 0, "head_echo_candidate": 0},
+                )
+                if echo_cls == "LONG_OVERDENSE":
+                    b["long_overdense"] += 1
+                elif echo_cls == "HEAD_ECHO_CANDIDATE":
+                    b["head_echo_candidate"] += 1
+                else:
+                    b["short_underdense"] += 1
+            except Exception:
+                pass
+
+            # 一覧には重い 2D ウォーターフォール配列を含めず軽量メタデータのみ返す
+            events_meta.append(
+                {
+                    "s3_key": key,
+                    "event_id": ev.get("event_id"),
+                    "detected_at_utc": detected_iso,
+                    "station_id": ev.get("station_id"),
+                    "station_name": ev.get("station_name"),
+                    "callsign": ev.get("callsign"),
+                    "nominal_freq_hz": ev.get("nominal_freq_hz"),
+                    "echo_class": echo_cls,
+                    "duration_sec": ev.get("duration_sec"),
+                    "max_snr_db": ev.get("max_snr_db"),
+                    "max_excess_snr_db": ev.get("max_excess_snr_db"),
+                    "peak_offset_hz": ev.get("peak_offset_hz"),
+                    "doppler_span_hz": ev.get("doppler_span_hz"),
+                    "doppler_drift_hz_per_sec": ev.get("doppler_drift_hz_per_sec"),
+                    "audio_s3_key": ev.get("audio_s3_key"),
+                }
+            )
+    except Exception as e:
+        print(f"Error fetching meteor observations from S3: {e}", flush=True)
+
+    hourly_flux = [
+        {"hour_jst": h, **hourly_buckets[h]}
+        for h in sorted(hourly_buckets.keys())
+    ]
+
+    return {
+        "counts": counts,
+        "hourly_flux": hourly_flux,
+        "latest_summary": latest_summary,
+        "latest_event": latest_event,
+        "events": events_meta,
+    }
+
+
+def fetch_meteor_event_detail(s3_client, bucket: str, key: str) -> Optional[Dict[str, Any]]:
+    """指定された meteor/ イベント JSON の詳細 (拡大ウォーターフォール・エンベロープ含む) を取得"""
+    if not key or not key.startswith("meteor/") or not key.endswith(".json") or ".." in key:
+        return None
+    try:
+        obj = s3_client.get_object(Bucket=bucket, Key=key)
+        data = json.loads(obj["Body"].read().decode("utf-8"))
+        data["s3_key"] = key
+        return data
+    except Exception:
+        return None
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def send_bytes_response(self, status: int, content_type: str, body: bytes, cache_control: str = "no-cache", extra_headers: list = None):
         accept_encoding = self.headers.get("Accept-Encoding", "")
@@ -10507,6 +12835,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
             data = fetch_galactic_observations(s3_client, S3_BUCKET)
             body = json.dumps(data).encode("utf-8")
             self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="no-cache")
+            return
+
+        if path == "/api/meteor-observations":
+            data = fetch_meteor_observations(s3_client, S3_BUCKET)
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="no-cache")
+            return
+
+        if path == "/api/meteor-event":
+            key = query.get("key", [None])[0]
+            data = fetch_meteor_event_detail(s3_client, S3_BUCKET, key or "")
+            if data is None:
+                self.send_error(404, "Meteor event not found")
+                return
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="public, max-age=300")
+            return
+
+        if path == "/api/meteor-audio":
+            key = query.get("key", [None])[0]
+            if not key or not key.startswith("meteor/") or not key.endswith(".wav") or ".." in key:
+                self.send_error(400, "Invalid meteor audio key")
+                return
+            try:
+                obj = s3_client.get_object(Bucket=S3_BUCKET, Key=key)
+                data = obj["Body"].read()
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.end_headers()
+                self.wfile.write(data)
+            except Exception as e:
+                self.send_error(404, f"Meteor audio not found: {e}")
             return
 
         if path == "/api/analytics/report":

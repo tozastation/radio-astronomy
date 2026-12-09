@@ -17,6 +17,10 @@ struct MetricsState {
     snr: HashMap<String, f64>,
     next_aos_timestamp: HashMap<String, f64>,
     passes_total: HashMap<(String, String), u64>,
+    meteor_echoes_total: HashMap<(String, String), u64>,
+    meteor_noise_floor_db: HashMap<String, f64>,
+    meteor_last_snr_db: HashMap<String, f64>,
+    meteor_active: f64,
 }
 
 /// 超軽量 Prometheus メトリクスエクスポーター
@@ -84,6 +88,26 @@ impl MetricsExporter {
         let mut s = self.state.lock().unwrap();
         let key = (satellite.to_string(), status.to_string());
         *s.passes_total.entry(key).or_insert(0) += 1;
+    }
+
+    /// 流星監視モードのアクティブ状態を設定
+    pub fn set_meteor_active(&self, active: bool) {
+        let mut s = self.state.lock().unwrap();
+        s.meteor_active = if active { 1.0 } else { 0.0 };
+    }
+
+    /// 流星エコー検出カウンターをインクリメント
+    pub fn record_meteor_echo(&self, station: &str, echo_class: &str, max_snr_db: f64) {
+        let mut s = self.state.lock().unwrap();
+        let key = (station.to_string(), echo_class.to_string());
+        *s.meteor_echoes_total.entry(key).or_insert(0) += 1;
+        s.meteor_last_snr_db.insert(station.to_string(), max_snr_db);
+    }
+
+    /// 流星監視局のノイズフロア (dB) を更新
+    pub fn update_meteor_noise_floor(&self, station: &str, floor_db: f64) {
+        let mut s = self.state.lock().unwrap();
+        s.meteor_noise_floor_db.insert(station.to_string(), floor_db);
     }
 
     /// Prometheus テキスト形式の文字列を生成
@@ -154,6 +178,41 @@ impl MetricsExporter {
             out.push_str(&format!(
                 "satellite_passes_total{{satellite=\"{}\",status=\"{}\"}} {}\n",
                 sat, status, val
+            ));
+        }
+
+        // 10. meteor_monitor_active
+        out.push_str("# HELP meteor_monitor_active Indicates whether HRO meteor monitoring is active\n");
+        out.push_str("# TYPE meteor_monitor_active gauge\n");
+        out.push_str(&format!("meteor_monitor_active {}\n", s.meteor_active));
+
+        // 11. meteor_echoes_detected_total
+        out.push_str("# HELP meteor_echoes_detected_total Total number of meteor radio echoes detected\n");
+        out.push_str("# TYPE meteor_echoes_detected_total counter\n");
+        for ((station, echo_class), val) in &s.meteor_echoes_total {
+            out.push_str(&format!(
+                "meteor_echoes_detected_total{{station=\"{}\",echo_class=\"{}\"}} {}\n",
+                station, echo_class, val
+            ));
+        }
+
+        // 12. meteor_noise_floor_db
+        out.push_str("# HELP meteor_noise_floor_db Current estimated RF noise floor per HRO station in dB\n");
+        out.push_str("# TYPE meteor_noise_floor_db gauge\n");
+        for (station, val) in &s.meteor_noise_floor_db {
+            out.push_str(&format!(
+                "meteor_noise_floor_db{{station=\"{}\"}} {:.2}\n",
+                station, val
+            ));
+        }
+
+        // 13. meteor_last_echo_snr_db
+        out.push_str("# HELP meteor_last_echo_snr_db Peak SNR of the latest detected meteor echo per station in dB\n");
+        out.push_str("# TYPE meteor_last_echo_snr_db gauge\n");
+        for (station, val) in &s.meteor_last_snr_db {
+            out.push_str(&format!(
+                "meteor_last_echo_snr_db{{station=\"{}\"}} {:.2}\n",
+                station, val
             ));
         }
 

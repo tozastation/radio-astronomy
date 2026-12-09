@@ -3,6 +3,10 @@ use chrono::Utc;
 use log::{info, warn};
 use satellite_tracker_rs::dsp::DspProcessor;
 use satellite_tracker_rs::galactic::{generate_synthetic_galactic_iq, GalacticScanSession};
+use satellite_tracker_rs::meteor::{
+    build_meteor_rtl_sdr_args, generate_synthetic_meteor_hop, write_event_artifacts,
+    write_summary_artifact, MeteorDetectorEngine, MeteorMonitorConfig, METEOR_HOP_SIZE,
+};
 use satellite_tracker_rs::metrics::MetricsExporter;
 use satellite_tracker_rs::orbit::OrbitPredictor;
 use satellite_tracker_rs::receiver::{build_rtl_fm_args, build_rtl_sdr_args, create_wav_header, is_raw_iq_target};
@@ -101,6 +105,255 @@ async fn stop_and_upload_active_process(
     }
 }
 
+/// 流星 HRO 専念モード (`OBSERVATION_MODE=meteor_only`) の常時監視ループ
+async fn run_meteor_only_loop(
+    mock_sdr: bool,
+    spool_dir: PathBuf,
+    uploader: S3Uploader,
+    exporter: Arc<MetricsExporter>,
+) -> Result<()> {
+    let cfg = MeteorMonitorConfig::from_env();
+    let meteor_spool = spool_dir.join("meteor");
+    std::fs::create_dir_all(&meteor_spool)?;
+
+    info!(
+        "☄️ Entering HRO Meteor-Only monitoring mode: center={:.3} MHz, fs={} Hz, gain={:.1} dB, stations={}, trigger=+{:.1} dB, summary={}s",
+        cfg.center_freq_hz / 1_000_000.0,
+        cfg.sample_rate,
+        cfg.rtl_gain,
+        cfg.stations.len(),
+        cfg.trigger_excess_db,
+        cfg.summary_interval_sec
+    );
+    for st in &cfg.stations {
+        info!(
+            "  HRO target: {} [{}] ({}) @ {:.4} MHz",
+            st.id,
+            st.callsign,
+            st.name,
+            st.freq_hz / 1_000_000.0
+        );
+    }
+
+    exporter.set_meteor_active(true);
+
+    // S3 アップロードを非同期バックグラウンドワーカーへ委譲 (I/Q 読み取りをブロックしない)
+    let (upload_tx, mut upload_rx) = tokio::sync::mpsc::channel::<(PathBuf, String)>(128);
+    let uploader_bg = uploader.clone();
+    let upload_worker = tokio::spawn(async move {
+        while let Some((local_path, s3_key)) = upload_rx.recv().await {
+            if let Err(e) = uploader_bg.upload_and_cleanup(&local_path, &s3_key).await {
+                warn!("Meteor S3 upload error for {}: {}", s3_key, e);
+            }
+        }
+    });
+
+    // DSP 処理を専任スレッドで動かし、Tokio 非同期ランタイム (metrics / S3) と完全分離
+    let (hop_tx, mut hop_rx) = tokio::sync::mpsc::channel::<(Vec<u8>, chrono::DateTime<Utc>)>(64);
+    let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+
+    let cfg_dsp = cfg.clone();
+    let spool_dsp = meteor_spool.clone();
+    let exporter_dsp = exporter.clone();
+    let upload_tx_dsp = upload_tx.clone();
+    let dsp_task = tokio::task::spawn_blocking(move || {
+        let mut engine = MeteorDetectorEngine::new(cfg_dsp.clone());
+        let mut first_summary_sent = false;
+        let mut frames_processed: u64 = 0;
+
+        while let Some((raw_hop, ts)) = hop_rx.blocking_recv() {
+            let res = if raw_hop.is_empty() {
+                // モックモード用トリガー (空ベクタ時は内部合成)
+                continue;
+            } else {
+                engine.process_raw_u8_hop(&raw_hop, ts)
+            };
+            frames_processed += 1;
+
+            // 約 5 秒ごとにノイズフロアメトリクスを更新
+            if frames_processed % 156 == 0 {
+                for (st_id, floor_db) in &res.station_floors {
+                    exporter_dsp.update_meteor_noise_floor(st_id, *floor_db as f64);
+                }
+            }
+
+            for ev in res.events {
+                info!(
+                    "☄️ METEOR ECHO DETECTED! station={} ({}) class={} dur={:.2}s maxSNR={:.1}dB excess=+{:.1}dB offset={:+.1}Hz dopplerSpan={:.1}Hz",
+                    ev.record.station_id,
+                    ev.record.callsign,
+                    ev.record.echo_class.as_str(),
+                    ev.record.duration_sec,
+                    ev.record.max_snr_db,
+                    ev.record.max_excess_snr_db,
+                    ev.record.peak_offset_hz,
+                    ev.record.doppler_span_hz
+                );
+                exporter_dsp.record_meteor_echo(
+                    &ev.record.station_id,
+                    ev.record.echo_class.as_str(),
+                    ev.record.max_snr_db as f64,
+                );
+                match write_event_artifacts(&spool_dsp, &ev) {
+                    Ok((json_path, wav_path)) => {
+                        let _ = upload_tx_dsp.blocking_send((wav_path, ev.audio_s3_key));
+                        let _ = upload_tx_dsp.blocking_send((json_path, ev.json_s3_key));
+                    }
+                    Err(e) => warn!("Failed to write meteor event artifacts: {}", e),
+                }
+            }
+
+            // 起動後 60 秒で初回サマリを一度だけ早出し (UI 疎通確認を高速化)
+            let maybe_summary = if let Some(sum) = res.summary {
+                first_summary_sent = true;
+                Some(sum)
+            } else if !first_summary_sent && frames_processed >= 1875 {
+                first_summary_sent = true;
+                Some(engine.flush_summary(ts))
+            } else {
+                None
+            };
+
+            if let Some(summary) = maybe_summary {
+                info!(
+                    "☄️ Meteor summary flushed: {} ({:.0}s, {} frames)",
+                    summary.record.summary_id, summary.record.duration_sec, summary.record.total_frames
+                );
+                match write_summary_artifact(&spool_dsp, &summary) {
+                    Ok(path) => {
+                        let _ = upload_tx_dsp.blocking_send((path, summary.json_s3_key));
+                    }
+                    Err(e) => warn!("Failed to write meteor summary artifact: {}", e),
+                }
+            }
+        }
+
+        // 終了時に残りのサマリをフラッシュ
+        if frames_processed > 60 {
+            let final_sum = engine.flush_summary(Utc::now());
+            if let Ok(path) = write_summary_artifact(&spool_dsp, &final_sum) {
+                let _ = upload_tx_dsp.blocking_send((path, final_sum.json_s3_key));
+            }
+        }
+    });
+
+    // 受信ソースループ (実機 rtl_sdr またはモック合成)
+    let hop_bytes = METEOR_HOP_SIZE * 2;
+    let mut prng_seed = 0x7369_6d75_6c61_7465u64;
+    let mut mock_hop_idx: u64 = 0;
+
+    loop {
+        if *stop_rx.borrow() {
+            break;
+        }
+
+        if mock_sdr {
+            tokio::select! {
+                _ = signal::ctrl_c() => {
+                    info!("Received shutdown signal in meteor mock mode.");
+                    let _ = stop_tx.send(true);
+                    break;
+                }
+                _ = tokio::time::sleep(Duration::from_millis(32)) => {
+                    let iq = generate_synthetic_meteor_hop(&cfg, mock_hop_idx, &mut prng_seed);
+                    mock_hop_idx += 1;
+                    let mut raw = Vec::with_capacity(hop_bytes);
+                    for c in iq {
+                        let bi = ((c.re * 127.5) + 127.5).clamp(0.0, 255.0) as u8;
+                        let bq = ((c.im * 127.5) + 127.5).clamp(0.0, 255.0) as u8;
+                        raw.push(bi);
+                        raw.push(bq);
+                    }
+                    let _ = hop_tx.send((raw, Utc::now())).await;
+                }
+            }
+            continue;
+        }
+
+        // 実機 RTL-SDR ストリーミング起動
+        let args = build_meteor_rtl_sdr_args(&cfg);
+        info!("Spawning rtl_sdr continuous meteor stream: rtl_sdr {}", args.join(" "));
+        let mut child = match tokio::process::Command::new("rtl_sdr")
+            .args(&args)
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+        {
+            Ok(c) => c,
+            Err(e) => {
+                warn!("Failed to spawn rtl_sdr for meteor mode: {}. Retrying in 5s...", e);
+                tokio::select! {
+                    _ = signal::ctrl_c() => break,
+                    _ = tokio::time::sleep(Duration::from_secs(5)) => continue,
+                }
+            }
+        };
+
+        let mut stdout = match child.stdout.take() {
+            Some(s) => s,
+            None => {
+                let _ = child.kill().await;
+                tokio::time::sleep(Duration::from_secs(5)).await;
+                continue;
+            }
+        };
+
+        use tokio::io::AsyncReadExt;
+        let mut shutdown_requested = false;
+        loop {
+            let mut buf = vec![0u8; hop_bytes];
+            tokio::select! {
+                _ = signal::ctrl_c() => {
+                    info!("Received shutdown signal. Stopping rtl_sdr meteor stream gracefully...");
+                    shutdown_requested = true;
+                    break;
+                }
+                read_res = stdout.read_exact(&mut buf) => {
+                    match read_res {
+                        Ok(_) => {
+                            let ts = Utc::now();
+                            if hop_tx.try_send((buf, ts)).is_err() {
+                                // チャネル満杯時はバックプレッシャとして 1 ホップ間引き (USB 滞留防止)
+                            }
+                        }
+                        Err(e) => {
+                            warn!("rtl_sdr meteor stream interrupted: {}. Restarting in 5s...", e);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if let Some(pid) = child.id() {
+            unsafe {
+                libc::kill(pid as i32, libc::SIGINT);
+            }
+        }
+        let _ = child.wait().await;
+
+        if shutdown_requested {
+            let _ = stop_tx.send(true);
+            break;
+        }
+        tokio::select! {
+            _ = signal::ctrl_c() => {
+                let _ = stop_tx.send(true);
+                break;
+            }
+            _ = tokio::time::sleep(Duration::from_secs(5)) => {}
+        }
+    }
+
+    drop(hop_tx);
+    let _ = dsp_task.await;
+    drop(upload_tx);
+    let _ = upload_worker.await;
+    exporter.set_meteor_active(false);
+    info!("Meteor-only monitor shutdown completed.");
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     env_logger::init();
@@ -192,6 +445,15 @@ async fn main() -> Result<()> {
             warn!("Metrics server terminated with error: {}", e);
         }
     });
+
+    // 3.5. 観測モード分岐 (`OBSERVATION_MODE=meteor_only` で 24 時間流星 HRO 監視へ専念)
+    let observation_mode = std::env::var("OBSERVATION_MODE")
+        .unwrap_or_else(|_| "satellite".to_string())
+        .trim()
+        .to_lowercase();
+    if observation_mode == "meteor_only" || observation_mode == "meteor" {
+        return run_meteor_only_loop(mock_sdr, spool_dir, uploader, exporter).await;
+    }
 
     // 4. メインループ準備
     let mut ticker = tokio::time::interval(Duration::from_secs(update_interval_sec));
