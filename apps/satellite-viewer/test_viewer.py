@@ -1397,6 +1397,34 @@ class TestPerformanceOptimizations(unittest.TestCase):
         self.assertIn("waterfall", detail)
         self.assertIsNone(fetch_meteor_event_detail(mock_s3, "test-bucket", "../etc/passwd"))
 
+    def test_mobile_oppo_find_x9_responsive_guards(self):
+        # OPPO Find X9 (360-418px CSS viewport) で 01-06 全ワークスペースが横はみ出し・右端切れしないための CSS ガード
+        for token in (
+            "#wsConsole {\n      padding-right: 16px;\n    }",
+            ".analytics-grid-2 {\n        grid-template-columns: minmax(0, 1fr);\n      }",
+            ".analytics-signal-row > div",
+            "aspect-ratio: 520 / 240;",
+            ".meteor-workbench-grid { grid-template-columns: minmax(0, 1fr); }",
+            ".meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-event-insight, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: minmax(0, 1fr); }",
+            ".meteor-workbench-grid > *,",
+            ".meteor-audio-seek { flex: 1 1 100%; order: 10; height: 8px; margin-top: 2px; }",
+            ".inpaint-slider-bar > span",
+        ):
+            self.assertIn(token, HTML_TEMPLATE)
+
+        # 長い復調気象画像ファイル名がカード枠内で折り返されること
+        p_long_img = {
+            "satellite": "METEOR-M2 3",
+            "pass_id": "METEOR-M2 3_20261209_001122",
+            "files": {
+                "msu_mr_rgb_3.9_um_Cloud_Tops_(Transparent)_corrected_map.png": "results/METEOR-M2 3/p/msu_mr_rgb_3.9_um_Cloud_Tops_(Transparent)_corrected_map.png",
+            },
+            "summary": {"status": "completed", "packets_count": 1},
+            "packets": None,
+        }
+        card_html = render_card_html(p_long_img)
+        self.assertIn("overflow-wrap: anywhere; word-break: break-word;", card_html)
+
 
 if __name__ == "__main__":
     unittest.main()

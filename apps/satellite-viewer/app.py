@@ -277,7 +277,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .workspace-shell {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 16px 40px 16px 24px;
+      padding: 16px 24px;
+    }
+    #wsConsole {
+      padding-right: 16px;
     }
     .workspace-pane {
       display: none;
@@ -1704,7 +1707,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 768px) {
       .workspace-shell {
-        padding: 12px 24px 12px 12px;
+        padding: 12px;
+      }
+      #wsConsole {
+        padding-right: 16px;
       }
       .timeline-scrubber {
         right: 2px;
@@ -1856,7 +1862,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     @media (max-width: 860px) {
       .replay-layout,
       .galactic-viz-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .galactic-viz-grid {
@@ -2138,7 +2144,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 760px) {
       .archive-actions-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .archive-action-box {
@@ -2226,7 +2232,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         border-color: var(--accent);
       }
       .workspace-shell {
-        padding: 12px 28px 12px 12px;
+        padding: 12px;
+      }
+      #wsConsole {
+        padding-right: 18px;
       }
       .workspace-panel {
         padding: 12px;
@@ -2340,7 +2349,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         gap: 12px;
       }
       .telemetry-panel .telemetry-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
       }
       .telemetry-item {
@@ -2454,7 +2463,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         flex: 1 1 40px;
       }
       .galactic-viz-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .galactic-panel-card {
         padding: 12px;
@@ -2594,7 +2603,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 900px) {
       .calendar-container {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
       }
     }
     @media (max-width: 900px) and (max-height: 520px) {
@@ -3026,6 +3035,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-size: 0.72rem;
       color: var(--text-secondary);
     }
+    .inpaint-slider-bar > span {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .inpaint-slider-range {
       flex: 1;
       min-width: 0;
@@ -3111,6 +3124,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       padding: 12px 14px;
+      min-width: 0;
+      max-width: 100%;
     }
     .analytics-card-title {
       font-family: var(--font-mono);
@@ -3121,7 +3136,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
     }
     .analytics-card-sub {
       font-size: 0.7rem;
@@ -3130,7 +3146,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .analytics-canvas {
       width: 100%;
-      height: 240px;
+      height: auto;
+      aspect-ratio: 520 / 240;
+      max-height: 240px;
       display: block;
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
@@ -3138,12 +3156,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .analytics-signal-row {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       padding: 8px 10px;
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       margin-bottom: 8px;
       font-size: 0.8rem;
+    }
+    .analytics-signal-row > div {
+      min-width: 0;
+      flex: 1 1 200px;
+      overflow-wrap: anywhere;
     }
     .analytics-badge-high {
       background: rgba(217, 83, 79, 0.16);
@@ -3226,7 +3250,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 900px) {
       .analytics-grid-2 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .analytics-status-bar {
+        padding: 8px 10px;
+        font-size: 0.74rem;
+      }
+      .analytics-card {
+        padding: 10px 12px;
+      }
+      .analytics-table th,
+      .analytics-table td {
+        white-space: nowrap;
+        padding: 5px 6px;
       }
     }
     /* 06 / Meteor HRO Monitor (Single-Viewport Instrument Workbench) */
@@ -3245,6 +3283,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       flex-direction: column;
       justify-content: space-between;
       gap: 4px;
+      min-width: 0;
+      overflow: hidden;
     }
     .meteor-kpi-label {
       font-size: 0.7rem;
@@ -3350,6 +3390,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       padding: 12px;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .meteor-workbench-grid > *,
+    .meteor-stage-grid > *,
+    .meteor-grid-2 > *,
+    .meteor-detail-charts-grid > *,
+    .meteor-event-insight > *,
+    .meteor-bg-grid > *,
+    .meteor-station-guide > *,
+    .meteor-trivia-grid > * {
+      min-width: 0;
     }
     .meteor-card-header {
       display: flex;
@@ -3419,6 +3471,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       padding: 2px;
       gap: 2px;
       flex-shrink: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .meteor-station-btn {
       background: transparent;
@@ -3688,7 +3743,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 2px 8px;
     }
     .meteor-select {
       background: var(--bg-inset);
@@ -3758,6 +3814,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
       padding: 16px;
+      min-width: 0;
+      max-width: 100%;
     }
     .meteor-seq-wrap {
       width: 100%;
@@ -3858,13 +3916,31 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       line-height: 1.55;
     }
     @media (max-width: 1120px) {
-      .meteor-workbench-grid { grid-template-columns: 1fr; }
+      .meteor-workbench-grid { grid-template-columns: minmax(0, 1fr); }
       .meteor-event-sidebar { max-height: 260px; }
     }
     @media (max-width: 960px) {
       .meteor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-event-insight, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
+      .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-event-insight, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: minmax(0, 1fr); }
       .meteor-card-header { flex-wrap: wrap; }
+    }
+    @media (max-width: 640px) {
+      .meteor-kpi-card { padding: 10px; }
+      .meteor-kpi-value { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
+      .meteor-card { padding: 10px; }
+      .meteor-card-header { gap: 6px 8px; }
+      .meteor-card-title { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+      .meteor-stage-note { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+      .meteor-replay-bar { padding: 8px; gap: 6px; }
+      .meteor-replay-btn { min-height: 34px; padding: 0 10px; }
+      .meteor-audio-seek { flex: 1 1 100%; order: 10; height: 8px; margin-top: 2px; }
+      .meteor-audio-time { order: 11; min-width: auto; margin-left: auto; }
+      .meteor-audio-dl { order: 12; }
+      .meteor-gif-actions { flex-wrap: wrap; }
+      .meteor-trivia-section { padding: 12px; }
+      .meteor-station-guide-title { flex-wrap: wrap; }
+      .meteor-stage-canvas { height: 184px; }
+      .meteor-chart-canvas { height: 188px; }
     }
   </style>
 </head>
@@ -4318,7 +4394,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <span style="font-size:0.72rem; color:var(--text-muted); margin-left:8px;">自転＆銀河公転アニメーション</span>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <div class="galactic-segmented-group" style="display:inline-flex; border-radius:2px; overflow:hidden; border:1px solid var(--border-hairline); font-size:0.72rem;">
+                <div class="galactic-segmented-group" style="display:inline-flex; flex-wrap:wrap; border-radius:2px; overflow:hidden; border:1px solid var(--border-hairline); font-size:0.72rem;">
                   <button id="galacticSpeedSlowBtn" class="copy-btn galactic-toggle-btn" style="padding:4px 8px; border-radius:0; border:none; background:var(--accent); color:var(--bg-inset); font-weight:600;" onclick="galacticSetSpeed(0.25)">低速 (0.25x)</button>
                   <button id="galacticSpeedNormalBtn" class="copy-btn galactic-toggle-btn" style="padding:4px 8px; border-radius:0; border:none; background:var(--bg-surface); color:var(--text-secondary);" onclick="galacticSetSpeed(1.0)">標準 (1x)</button>
                 </div>
@@ -4329,7 +4405,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </div>
             </div>
             <!-- Top-Down Map Canvas -->
-            <div style="position:relative; width:100%; aspect-ratio: 1 / 1; max-height:360px; height:auto; background:var(--bg-inset); border-radius:2px; overflow:hidden; border:1px solid var(--border-hairline); margin:auto 0;">
+            <div style="position:relative; width:100%; max-width:360px; aspect-ratio: 1 / 1; height:auto; background:var(--bg-inset); border-radius:2px; overflow:hidden; border:1px solid var(--border-hairline); margin:auto;">
               <canvas id="galacticTopDownCanvas" width="600" height="600" style="width:100%; height:100%; display:block;"></canvas>
             </div>
             <div class="mono-num" style="margin-top:8px; display:flex; justify-content:space-around; font-size:0.72rem; color:var(--text-muted); flex-wrap:wrap; gap:8px 12px;">
@@ -12795,7 +12871,7 @@ def render_card_html(p: dict) -> str:
             decoded_img_url = f"/view?key={urllib.parse.quote(fkey)}"
             decoded_images_html += f"""
             <div class="spectrogram-container" style="margin-top: 8px;">
-              <div style="padding: 4px 10px; font-family: var(--font-mono); font-size: 0.72rem; background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); color: var(--accent); font-weight: 600; text-align: left;">
+              <div style="padding: 4px 10px; font-family: var(--font-mono); font-size: 0.72rem; background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); color: var(--accent); font-weight: 600; text-align: left; overflow-wrap: anywhere; word-break: break-word;">
                 [IMG] 復調気象画像: {fname}
               </div>
               <img class="spectrogram-img" loading="lazy" src="{decoded_img_url}" alt="{fname}" onclick="openImageModal('{decoded_img_url}')">
