@@ -1316,6 +1316,7 @@ class TestPerformanceOptimizations(unittest.TestCase):
             "meteorReplayActiveEvent",
             "meteorToggleReplaySpeed",
             "meteorToggleReplayLoop",
+            "meteorStepEvent",
             "meteorToggleAutoSound",
             "meteorGlobalInsight",
             "meteorEventInsight",

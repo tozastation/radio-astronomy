@@ -3229,48 +3229,48 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         grid-template-columns: 1fr;
       }
     }
-    /* 06 / Meteor HRO Monitor (Dark Instrument Polish) */
+    /* 06 / Meteor HRO Monitor (Single-Viewport Instrument Workbench) */
     .meteor-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .meteor-kpi-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 16px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px;
     }
     .meteor-kpi-label {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
-      line-height: 1.3;
+      line-height: 1.25;
     }
     .meteor-kpi-value {
-      font-size: 1.5rem;
+      font-size: 1.25rem;
       font-weight: 500;
       line-height: 1.15;
       color: var(--text-primary);
       white-space: nowrap;
     }
     .meteor-kpi-sub {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      line-height: 1.35;
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .meteor-stage-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       align-items: stretch;
     }
     .meteor-grid-2 {
@@ -3282,14 +3282,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .meteor-workbench-grid {
       display: grid;
-      grid-template-columns: minmax(272px, 312px) minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: minmax(264px, 292px) minmax(0, 1fr);
+      gap: 12px;
       margin-bottom: 16px;
-      align-items: start;
+      align-items: stretch;
     }
     .meteor-event-sidebar {
-      position: sticky;
-      top: 76px;
+      display: flex;
+      flex-direction: column;
+      max-height: 676px;
     }
     .meteor-replay-bar {
       display: flex;
@@ -3299,17 +3300,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
     }
     .meteor-replay-btn {
       background: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
       border-radius: 4px;
-      height: 32px;
-      padding: 0 12px;
-      font-size: 0.75rem;
+      height: 28px;
+      padding: 0 10px;
+      font-size: 0.73rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
@@ -3339,14 +3340,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .meteor-detail-charts-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
       gap: 12px;
     }
     .meteor-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 16px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
     }
@@ -3354,9 +3355,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      min-height: 32px;
-      margin-bottom: 12px;
+      gap: 10px;
+      min-height: 28px;
+      margin-bottom: 8px;
     }
     .meteor-card-title {
       font-size: 0.875rem;
@@ -3452,36 +3453,41 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       width: 100%;
     }
     .meteor-stage-canvas {
-      height: 280px;
+      height: 224px;
     }
     .meteor-chart-canvas {
       height: 210px;
     }
     .meteor-wf-canvas {
-      height: 196px;
+      height: 164px;
     }
     .meteor-env-canvas {
-      height: 196px;
+      height: 164px;
     }
     .meteor-stage-note {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.45;
+      margin-top: 4px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .meteor-event-list {
-      max-height: 680px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      padding-right: 2px;
     }
     .meteor-event-item {
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       border-left: 2px solid transparent;
       border-radius: 4px;
-      padding: 12px;
+      padding: 8px 10px;
       cursor: pointer;
       transition: border-color 150ms var(--ease-instrument), background-color 150ms var(--ease-instrument);
     }
@@ -3524,10 +3530,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--status-err);
     }
     .meteor-detail-meta {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      margin-bottom: 12px;
-      line-height: 1.5;
+      margin-bottom: 8px;
+      line-height: 1.4;
     }
     .meteor-audio-bar {
       display: flex;
@@ -3540,10 +3546,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       margin-bottom: 6px;
     }
     .meteor-audio-guide {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      line-height: 1.45;
-      margin-bottom: 12px;
+      line-height: 1.35;
+      margin-bottom: 8px;
     }
     .meteor-audio-play-btn {
       background: var(--bg-elevated);
@@ -3601,9 +3607,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       border-color: var(--border-strong);
     }
     .meteor-sub-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -3647,25 +3653,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       line-height: 1.55;
     }
     .meteor-event-insight {
-      margin-top: 12px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 4px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .meteor-event-insight-row {
-      display: grid;
-      grid-template-columns: 108px minmax(0, 1fr);
-      gap: 12px;
-      align-items: baseline;
-      font-size: 0.78rem;
-      line-height: 1.5;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+      line-height: 1.45;
     }
     .meteor-event-insight-key {
-      color: var(--text-muted);
+      color: var(--accent);
       font-size: 0.72rem;
       white-space: nowrap;
     }
@@ -3779,14 +3784,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     @media (max-width: 1120px) {
       .meteor-workbench-grid { grid-template-columns: 1fr; }
-      .meteor-event-sidebar { position: static; }
-      .meteor-event-list { max-height: 280px; }
+      .meteor-event-sidebar { max-height: 260px; }
     }
     @media (max-width: 960px) {
       .meteor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
+      .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-event-insight, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
       .meteor-card-header { flex-wrap: wrap; }
-      .meteor-event-insight-row { grid-template-columns: 1fr; gap: 2px; }
     }
   </style>
 </head>
@@ -4606,18 +4609,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
         </div>
 
-        <div id="meteorGlobalInsight" class="meteor-insight-strip">
-          <div class="meteor-insight-head">
-            <span class="meteor-insight-tag mono-num">OBSERVATION INSIGHT // いまの観測から読み取れる示唆</span>
-            <span id="meteorPurityMeta" class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">遠距離高純度: 0 件 · 近距離参考: 0 件</span>
-          </div>
-          <div id="meteorGlobalInsightText" class="meteor-insight-body">
-            53 MHz 帯 4 局の観測データを集計しています。
-          </div>
-        </div>
-
         <div class="meteor-workbench-grid">
-          <!-- Left: Detected Events (top-level sticky selector) -->
+          <!-- Left: Detected Events (single-viewport scrollable timeline) -->
           <div class="meteor-card meteor-event-sidebar">
             <div class="meteor-card-header">
               <span class="meteor-card-title">検出イベント</span>
@@ -4629,8 +4622,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <option value="kashiwa">柏 (JS1TYO/1)</option>
               </select>
             </div>
-            <div class="mono-num" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:8px;">
-              クリックで右のマップ・大気圏・波形を同期リプレイ
+            <div class="mono-num" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span>クリック / ↑↓ キーで時刻切替</span>
+              <span id="meteorEventIndexMeta">-- / --</span>
             </div>
             <div id="meteorEventList" class="meteor-event-list">
               <div style="color:var(--text-muted); font-size:0.8rem; padding:12px;">流星エコーの検出を待機中</div>
@@ -4640,18 +4634,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <!-- Right: Unified Replay Deck (Controls + Map + Sky + Waterfall + Envelope + Insights) -->
           <div class="meteor-card">
             <div class="meteor-card-header">
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
                 <span id="meteorDetailTitle" class="meteor-card-title">流星リプレイステージ</span>
                 <span id="meteorDetailBadge"></span>
+                <span id="meteorDetailMeta" class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">左の一覧から流星を選択</span>
               </div>
               <span id="meteorLiveBadge" class="meteor-live-status mono-num"><span class="meteor-live-dot"></span><span id="meteorLiveBadgeText">LIVE · 5s</span></span>
             </div>
-            <div id="meteorDetailMeta" class="meteor-detail-meta mono-num">左の一覧から流星イベントを選択</div>
 
             <div class="meteor-replay-bar">
               <audio id="meteorEventAudio" preload="metadata" style="display:none;"></audio>
+              <button type="button" id="meteorPrevBtn" class="meteor-replay-btn mono-num" title="新しいイベント (↑)" onclick="meteorStepEvent(-1)">◀ 新</button>
+              <button type="button" id="meteorNextBtn" class="meteor-replay-btn mono-num" title="過去のイベントへ遡る (↓)" onclick="meteorStepEvent(1)">旧 ▶</button>
               <button type="button" id="meteorAudioPlayBtn" class="meteor-replay-btn primary" onclick="meteorReplayActiveEvent(true)" disabled>音付きリプレイ</button>
-              <button type="button" id="meteorSpeedBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleReplaySpeed()">速度 1.0x</button>
+              <button type="button" id="meteorSpeedBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleReplaySpeed()">1.0x</button>
               <button type="button" id="meteorLoopBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleReplayLoop()">ループ OFF</button>
               <button type="button" id="meteorAutoSoundBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleAutoSound()">自動音声 OFF</button>
               <div class="meteor-audio-seek" id="meteorAudioSeekBar" onclick="meteorSeekAudio(event)">
@@ -4671,7 +4667,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <span style="color:var(--text-muted);">高度 100 km 推定反射域</span>
                 </div>
                 <div class="meteor-canvas-wrap">
-                  <canvas id="meteorMapCanvas" class="meteor-stage-canvas" width="520" height="280"></canvas>
+                  <canvas id="meteorMapCanvas" class="meteor-stage-canvas" width="520" height="224"></canvas>
                 </div>
                 <div id="meteorMapCaption" class="meteor-stage-note mono-num">
                   大津=長野・山梨上空 / 豊川=富士・静岡上空
@@ -4684,10 +4680,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <span style="color:var(--text-muted);">放射点・SNR・超高層風連動</span>
                 </div>
                 <div class="meteor-canvas-wrap">
-                  <canvas id="meteorSkyCanvas" class="meteor-stage-canvas" width="580" height="280"></canvas>
+                  <canvas id="meteorSkyCanvas" class="meteor-stage-canvas" width="580" height="224"></canvas>
                 </div>
                 <div id="meteorRadiantCaption" class="meteor-stage-note mono-num">
-                  ふたご座放射点 計算中 · 放射点と実測波形からの再現表示
+                  ふたご座放射点 計算中 · 物理モデル再現
                 </div>
               </div>
             </div>
@@ -4699,7 +4695,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <span style="color:var(--text-muted);">±1000 Hz · 橙線=再生位置</span>
                 </div>
                 <div class="meteor-canvas-wrap">
-                  <canvas id="meteorDetailWfCanvas" class="meteor-wf-canvas" width="560" height="196"></canvas>
+                  <canvas id="meteorDetailWfCanvas" class="meteor-wf-canvas" width="560" height="164"></canvas>
                 </div>
               </div>
 
@@ -4709,7 +4705,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                   <span style="color:var(--text-muted);">青緑: SNR · 橙: 偏移</span>
                 </div>
                 <div class="meteor-canvas-wrap">
-                  <canvas id="meteorDetailEnvCanvas" class="meteor-env-canvas" width="480" height="196"></canvas>
+                  <canvas id="meteorDetailEnvCanvas" class="meteor-env-canvas" width="480" height="164"></canvas>
                 </div>
               </div>
             </div>
@@ -4717,17 +4713,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div id="meteorEventInsight" class="meteor-event-insight">
               <div class="meteor-event-insight-row">
                 <span class="meteor-event-insight-key mono-num">電離規模</span>
-                <span id="meteorInsightScale" class="meteor-event-insight-val">イベントを選択すると、実測 SNR と持続時間からプラズマ密度・流星体サイズの目安を解説します</span>
+                <span id="meteorInsightScale" class="meteor-event-insight-val">イベントを選択するとプラズマ密度・流星体サイズの目安を表示します</span>
               </div>
               <div class="meteor-event-insight-row">
                 <span class="meteor-event-insight-key mono-num">空域と起源</span>
-                <span id="meteorInsightOrigin" class="meteor-event-insight-val">送信局距離と検出時刻の放射点仰角から、流星純度と群流星／散発流星の別を推定します</span>
+                <span id="meteorInsightOrigin" class="meteor-event-insight-val">送信局距離と放射点仰角から流星純度と起源を推定します</span>
               </div>
               <div class="meteor-event-insight-row">
                 <span class="meteor-event-insight-key mono-num">超高層風・速度</span>
-                <span id="meteorInsightWind" class="meteor-event-insight-val">ドップラー偏移幅から高度 100 km 付近の熱圏風や突入速度の兆候を読み解きます</span>
+                <span id="meteorInsightWind" class="meteor-event-insight-val">ドップラー偏移幅から高度 100 km の風や速度変化を読み解きます</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div id="meteorGlobalInsight" class="meteor-insight-strip">
+          <div class="meteor-insight-head">
+            <span class="meteor-insight-tag mono-num">OBSERVATION INSIGHT // いまの観測から読み取れる示唆</span>
+            <span id="meteorPurityMeta" class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">遠距離高純度: 0 件 · 近距離参考: 0 件</span>
+          </div>
+          <div id="meteorGlobalInsightText" class="meteor-insight-body">
+            53 MHz 帯 4 局の観測データを集計しています。
           </div>
         </div>
 
@@ -9218,7 +9224,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       meteorReplaySpeed = meteorReplaySpeed === 1.0 ? 0.5 : 1.0;
       const btn = document.getElementById('meteorSpeedBtn');
       if (btn) {
-        btn.textContent = `速度 ${meteorReplaySpeed.toFixed(1)}x`;
+        btn.textContent = `${meteorReplaySpeed.toFixed(1)}x`;
         btn.classList.toggle('active', meteorReplaySpeed < 1.0);
       }
       const audioEl = document.getElementById('meteorEventAudio');
@@ -9229,6 +9235,41 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         meteorTriggerStageAnimation(meteorCurrentEventDetail, false);
       }
     }
+
+    function meteorGetFilteredEvents() {
+      const filter = (document.getElementById('meteorStationFilter') || {}).value || 'ALL';
+      const allEvents = (meteorCachedData && meteorCachedData.events) ? meteorCachedData.events : [];
+      return filter === 'ALL' ? allEvents : allEvents.filter(e => e.station_id === filter);
+    }
+
+    function meteorStepEvent(delta) {
+      const filtered = meteorGetFilteredEvents();
+      if (filtered.length === 0) return;
+      let idx = filtered.findIndex(e => e.s3_key === meteorSelectedEventKey);
+      if (idx < 0) idx = 0;
+      const nextIdx = Math.max(0, Math.min(filtered.length - 1, idx + delta));
+      if (filtered[nextIdx] && filtered[nextIdx].s3_key) {
+        meteorSelectEvent(encodeURIComponent(filtered[nextIdx].s3_key), meteorAutoSoundEnabled);
+        const listEl = document.getElementById('meteorEventList');
+        if (listEl && listEl.children[nextIdx]) {
+          listEl.children[nextIdx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const ws = document.getElementById('wsMeteor');
+      if (!ws || !ws.classList.contains('active')) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        meteorStepEvent(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        meteorStepEvent(-1);
+      }
+    });
 
     function meteorToggleReplayLoop() {
       meteorReplayLoop = !meteorReplayLoop;
@@ -9400,7 +9441,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawLiveMap(nowMs, cursor) {
       const canvas = document.getElementById('meteorMapCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 520, 280);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 520, 224);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -9646,7 +9687,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawLiveSky(nowMs, cursor) {
       const canvas = document.getElementById('meteorSkyCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 580, 280);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 580, 224);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10183,10 +10224,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     function meteorRenderEventList() {
       const container = document.getElementById('meteorEventList');
+      const indexMeta = document.getElementById('meteorEventIndexMeta');
+      const prevBtn = document.getElementById('meteorPrevBtn');
+      const nextBtn = document.getElementById('meteorNextBtn');
       if (!container) return;
-      const filter = (document.getElementById('meteorStationFilter') || {}).value || 'ALL';
-      const allEvents = (meteorCachedData && meteorCachedData.events) ? meteorCachedData.events : [];
-      const filtered = filter === 'ALL' ? allEvents : allEvents.filter(e => e.station_id === filter);
+      const filtered = meteorGetFilteredEvents();
+      const selIdx = filtered.findIndex(e => e.s3_key === meteorSelectedEventKey);
+
+      if (indexMeta) {
+        indexMeta.textContent = filtered.length > 0 ? `${selIdx >= 0 ? selIdx + 1 : 1} / ${filtered.length}` : '0 / 0';
+      }
+      if (prevBtn) prevBtn.disabled = filtered.length === 0 || selIdx <= 0;
+      if (nextBtn) nextBtn.disabled = filtered.length === 0 || selIdx < 0 || selIdx >= filtered.length - 1;
 
       if (filtered.length === 0) {
         container.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem; padding:12px;">該当する流星エコーはまだありません</div>';
@@ -10372,7 +10421,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawEventWaterfall(wf, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailWfCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 196);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 164);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10472,7 +10521,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawEventEnvelope(env, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailEnvCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 480, 196);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 480, 164);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 

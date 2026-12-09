@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: viewer
-          image: localhost:5000/satellite-viewer:v1.17.1
+          image: localhost:5000/satellite-viewer:v1.18.1
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
