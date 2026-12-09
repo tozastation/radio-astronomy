@@ -3269,8 +3269,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .meteor-stage-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      gap: 16px;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 12px;
       align-items: stretch;
     }
     .meteor-grid-2 {
@@ -3280,11 +3280,67 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       margin-bottom: 16px;
       align-items: stretch;
     }
-    .meteor-inspector-grid {
+    .meteor-workbench-grid {
       display: grid;
-      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.45fr);
+      grid-template-columns: minmax(272px, 312px) minmax(0, 1fr);
       gap: 16px;
+      margin-bottom: 16px;
       align-items: start;
+    }
+    .meteor-event-sidebar {
+      position: sticky;
+      top: 76px;
+    }
+    .meteor-replay-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .meteor-replay-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease-instrument), color 150ms var(--ease-instrument), background-color 150ms var(--ease-instrument);
+    }
+    .meteor-replay-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .meteor-replay-btn.primary {
+      background: var(--accent);
+      color: #141413;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .meteor-replay-btn.primary:hover {
+      color: #141413;
+      opacity: 0.9;
+    }
+    .meteor-replay-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .meteor-replay-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .meteor-detail-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
     }
     .meteor-card {
       background: var(--bg-surface);
@@ -3396,25 +3452,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       width: 100%;
     }
     .meteor-stage-canvas {
-      height: 300px;
+      height: 280px;
     }
     .meteor-chart-canvas {
-      height: 220px;
+      height: 210px;
     }
     .meteor-wf-canvas {
-      height: 220px;
+      height: 196px;
     }
     .meteor-env-canvas {
-      height: 164px;
+      height: 196px;
     }
     .meteor-stage-note {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      margin-top: 8px;
+      margin-top: 6px;
       line-height: 1.45;
     }
     .meteor-event-list {
-      max-height: 520px;
+      max-height: 680px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -3721,9 +3777,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       color: var(--text-secondary);
       line-height: 1.55;
     }
+    @media (max-width: 1120px) {
+      .meteor-workbench-grid { grid-template-columns: 1fr; }
+      .meteor-event-sidebar { position: static; }
+      .meteor-event-list { max-height: 280px; }
+    }
     @media (max-width: 960px) {
       .meteor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .meteor-stage-grid, .meteor-grid-2, .meteor-inspector-grid, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
+      .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: 1fr; }
       .meteor-card-header { flex-wrap: wrap; }
       .meteor-event-insight-row { grid-template-columns: 1fr; gap: 2px; }
     }
@@ -4555,71 +4616,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="meteor-stage-grid">
-          <div class="meteor-card">
-            <div class="meteor-card-header">
-              <span class="meteor-card-title">前方散乱マップ</span>
-              <span id="meteorLiveBadge" class="meteor-live-status mono-num"><span class="meteor-live-dot"></span><span id="meteorLiveBadgeText">LIVE · 5s</span></span>
-            </div>
-            <div class="meteor-canvas-wrap">
-              <canvas id="meteorMapCanvas" class="meteor-stage-canvas" width="560" height="300"></canvas>
-            </div>
-            <div id="meteorMapCaption" class="meteor-stage-note mono-num">
-              高度 100 km 推定反射域 · 大津=長野・山梨上空 / 豊川=富士・静岡上空
-            </div>
-          </div>
-
-          <div class="meteor-card">
-            <div class="meteor-card-header">
-              <span class="meteor-card-title">大気圏突入ビュー</span>
-              <div class="meteor-stage-controls">
-                <button type="button" class="btn-sm" onclick="meteorReplayActiveEvent(true)">音付きリプレイ</button>
-                <button type="button" id="meteorAutoSoundBtn" class="btn-sm" onclick="meteorToggleAutoSound()">自動音声 OFF</button>
-              </div>
-            </div>
-            <div class="meteor-canvas-wrap">
-              <canvas id="meteorSkyCanvas" class="meteor-stage-canvas" width="640" height="300"></canvas>
-            </div>
-            <div id="meteorRadiantCaption" class="meteor-stage-note mono-num">
-              ふたご座放射点 計算中 · 放射点と実測波形からの再現表示
-            </div>
-          </div>
-        </div>
-
-        <div class="meteor-grid-2">
-          <div class="meteor-card">
-            <div class="meteor-card-header">
-              <span class="meteor-card-title">時間別出現数（JST）</span>
-              <span class="meteor-legend-row mono-num">
-                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#5c9ead;"></span>短</span>
-                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#d4a039;"></span>長</span>
-                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#c9534b;"></span>ヘッド</span>
-              </span>
-            </div>
-            <div class="meteor-canvas-wrap">
-              <canvas id="meteorFluxCanvas" class="meteor-chart-canvas" width="640" height="220"></canvas>
-            </div>
-            <div id="meteorFluxMeta" class="meteor-stage-note mono-num">
-              1時間ごとの検出エコー数推移（12/14 23:00 極大ライン対応）
-            </div>
-          </div>
-
-          <div class="meteor-card">
-            <div class="meteor-card-header">
-              <span class="meteor-card-title">10分間 連続ウォーターフォール</span>
-              <div id="meteorStationTabs" class="meteor-station-tabs"></div>
-            </div>
-            <div class="meteor-canvas-wrap">
-              <canvas id="meteorRollingCanvas" class="meteor-chart-canvas" width="600" height="220"></canvas>
-            </div>
-            <div id="meteorRollingMeta" class="meteor-stage-note mono-num">
-              初回サマリ待機中（1秒 Max-Hold · 10分間隔更新）
-            </div>
-          </div>
-        </div>
-
-        <div class="meteor-inspector-grid">
-          <div class="meteor-card">
+        <div class="meteor-workbench-grid">
+          <!-- Left: Detected Events (top-level sticky selector) -->
+          <div class="meteor-card meteor-event-sidebar">
             <div class="meteor-card-header">
               <span class="meteor-card-title">検出イベント</span>
               <select id="meteorStationFilter" class="meteor-select" onchange="meteorRenderEventList()">
@@ -4630,49 +4629,88 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <option value="kashiwa">柏 (JS1TYO/1)</option>
               </select>
             </div>
+            <div class="mono-num" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:8px;">
+              クリックで右のマップ・大気圏・波形を同期リプレイ
+            </div>
             <div id="meteorEventList" class="meteor-event-list">
               <div style="color:var(--text-muted); font-size:0.8rem; padding:12px;">流星エコーの検出を待機中</div>
             </div>
           </div>
 
+          <!-- Right: Unified Replay Deck (Controls + Map + Sky + Waterfall + Envelope + Insights) -->
           <div class="meteor-card">
             <div class="meteor-card-header">
-              <span id="meteorDetailTitle" class="meteor-card-title">イベント詳細</span>
-              <span id="meteorDetailBadge"></span>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span id="meteorDetailTitle" class="meteor-card-title">流星リプレイステージ</span>
+                <span id="meteorDetailBadge"></span>
+              </div>
+              <span id="meteorLiveBadge" class="meteor-live-status mono-num"><span class="meteor-live-dot"></span><span id="meteorLiveBadgeText">LIVE · 5s</span></span>
             </div>
             <div id="meteorDetailMeta" class="meteor-detail-meta mono-num">左の一覧から流星イベントを選択</div>
 
-            <div class="meteor-audio-bar">
+            <div class="meteor-replay-bar">
               <audio id="meteorEventAudio" preload="metadata" style="display:none;"></audio>
-              <button type="button" id="meteorAudioPlayBtn" class="meteor-audio-play-btn" onclick="meteorToggleAudioPlayback()" disabled>再生</button>
+              <button type="button" id="meteorAudioPlayBtn" class="meteor-replay-btn primary" onclick="meteorReplayActiveEvent(true)" disabled>音付きリプレイ</button>
+              <button type="button" id="meteorSpeedBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleReplaySpeed()">速度 1.0x</button>
+              <button type="button" id="meteorLoopBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleReplayLoop()">ループ OFF</button>
+              <button type="button" id="meteorAutoSoundBtn" class="meteor-replay-btn mono-num" onclick="meteorToggleAutoSound()">自動音声 OFF</button>
               <div class="meteor-audio-seek" id="meteorAudioSeekBar" onclick="meteorSeekAudio(event)">
                 <div class="meteor-audio-seek-fill" id="meteorAudioSeekFill"></div>
               </div>
               <span id="meteorAudioTime" class="meteor-audio-time mono-num">0:00 / 0:00</span>
-              <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted); white-space:nowrap;">812.5 Hz</span>
               <a id="meteorAudioDownload" class="meteor-audio-dl mono-num" href="#" download style="display:none;">WAV</a>
             </div>
             <div id="meteorAudioGuide" class="meteor-audio-guide mono-num">
               音の正体: 53 MHz 電波を 812.5 Hz 基準へ下げたビート音 (音波ではない) · 砂嵐=無反射 / 「ピン」=短 / 「ワァン…」=長・超高層風 / 「ピュイーン」=高速掃引
             </div>
 
-            <div style="margin-bottom:12px;">
-              <div class="meteor-sub-label mono-num">
-                <span>拡大ウォーターフォール</span>
-                <span style="color:var(--text-muted);">±1000 Hz · 相対時刻 [s]</span>
+            <div class="meteor-stage-grid">
+              <div>
+                <div class="meteor-sub-label mono-num">
+                  <span>前方散乱マップ</span>
+                  <span style="color:var(--text-muted);">高度 100 km 推定反射域</span>
+                </div>
+                <div class="meteor-canvas-wrap">
+                  <canvas id="meteorMapCanvas" class="meteor-stage-canvas" width="520" height="280"></canvas>
+                </div>
+                <div id="meteorMapCaption" class="meteor-stage-note mono-num">
+                  大津=長野・山梨上空 / 豊川=富士・静岡上空
+                </div>
               </div>
-              <div class="meteor-canvas-wrap">
-                <canvas id="meteorDetailWfCanvas" class="meteor-wf-canvas" width="760" height="220"></canvas>
+
+              <div>
+                <div class="meteor-sub-label mono-num">
+                  <span>大気圏突入ビュー</span>
+                  <span style="color:var(--text-muted);">放射点・SNR・超高層風連動</span>
+                </div>
+                <div class="meteor-canvas-wrap">
+                  <canvas id="meteorSkyCanvas" class="meteor-stage-canvas" width="580" height="280"></canvas>
+                </div>
+                <div id="meteorRadiantCaption" class="meteor-stage-note mono-num">
+                  ふたご座放射点 計算中 · 放射点と実測波形からの再現表示
+                </div>
               </div>
             </div>
 
-            <div>
-              <div class="meteor-sub-label mono-num">
-                <span>ミリ秒エンベロープ ＆ ドップラー偏移</span>
-                <span style="color:var(--text-muted);">青緑: SNR [dB] · 橙: 偏移 [Hz]</span>
+            <div class="meteor-detail-charts-grid">
+              <div>
+                <div class="meteor-sub-label mono-num">
+                  <span>拡大ウォーターフォール</span>
+                  <span style="color:var(--text-muted);">±1000 Hz · 橙線=再生位置</span>
+                </div>
+                <div class="meteor-canvas-wrap">
+                  <canvas id="meteorDetailWfCanvas" class="meteor-wf-canvas" width="560" height="196"></canvas>
+                </div>
               </div>
-              <div class="meteor-canvas-wrap">
-                <canvas id="meteorDetailEnvCanvas" class="meteor-env-canvas" width="760" height="164"></canvas>
+
+              <div>
+                <div class="meteor-sub-label mono-num">
+                  <span>ミリ秒エンベロープ ＆ ドップラー偏移</span>
+                  <span style="color:var(--text-muted);">青緑: SNR · 橙: 偏移</span>
+                </div>
+                <div class="meteor-canvas-wrap">
+                  <canvas id="meteorDetailEnvCanvas" class="meteor-env-canvas" width="480" height="196"></canvas>
+                </div>
               </div>
             </div>
 
@@ -4689,6 +4727,38 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <span class="meteor-event-insight-key mono-num">超高層風・速度</span>
                 <span id="meteorInsightWind" class="meteor-event-insight-val">ドップラー偏移幅から高度 100 km 付近の熱圏風や突入速度の兆候を読み解きます</span>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meteor-grid-2">
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">時間別出現数（JST）</span>
+              <span class="meteor-legend-row mono-num">
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#5c9ead;"></span>短</span>
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#d4a039;"></span>長</span>
+                <span class="meteor-legend-item"><span class="meteor-legend-dot" style="background:#c9534b;"></span>ヘッド</span>
+              </span>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorFluxCanvas" class="meteor-chart-canvas" width="640" height="210"></canvas>
+            </div>
+            <div id="meteorFluxMeta" class="meteor-stage-note mono-num">
+              1時間ごとの検出エコー数推移（12/14 23:00 極大ライン対応）
+            </div>
+          </div>
+
+          <div class="meteor-card">
+            <div class="meteor-card-header">
+              <span class="meteor-card-title">10分間 連続ウォーターフォール</span>
+              <div id="meteorStationTabs" class="meteor-station-tabs"></div>
+            </div>
+            <div class="meteor-canvas-wrap">
+              <canvas id="meteorRollingCanvas" class="meteor-chart-canvas" width="600" height="210"></canvas>
+            </div>
+            <div id="meteorRollingMeta" class="meteor-stage-note mono-num">
+              初回サマリ待機中（1秒 Max-Hold · 10分間隔更新）
             </div>
           </div>
         </div>
@@ -9012,6 +9082,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let meteorStageRaf = null;
     let meteorAnimState = null;
     let meteorAudioBound = false;
+    let meteorReplaySpeed = 1.0;
+    let meteorReplayLoop = false;
+    let meteorWfCacheKey = null;
+    let meteorWfCacheCanvas = null;
 
     const meteorGeoStations = {
       tokyo: { name: '東京 RX', short: '東京', callsign: 'RX', lat: 35.6895, lon: 139.6917, isRx: true },
@@ -9100,8 +9174,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const timeEl = document.getElementById('meteorAudioTime');
         const cur = audioEl.currentTime || 0;
         const dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
-        if (playBtn) playBtn.textContent = audioEl.paused ? '再生' : '一時停止';
-        if (fill) fill.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
+        if (playBtn) playBtn.textContent = audioEl.paused ? '音付きリプレイ' : '一時停止';
+        if (fill && !audioEl.paused && dur > 0) fill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
         if (timeEl) timeEl.textContent = `${meteorFormatSec(cur)} / ${meteorFormatSec(dur)}`;
       };
       audioEl.addEventListener('timeupdate', updateUi);
@@ -9126,12 +9200,46 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function meteorSeekAudio(ev) {
-      const audioEl = document.getElementById('meteorEventAudio');
       const bar = document.getElementById('meteorAudioSeekBar');
-      if (!audioEl || !bar || !isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+      if (!bar || !meteorAnimState) return;
       const rect = bar.getBoundingClientRect();
       const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-      audioEl.currentTime = frac * audioEl.duration;
+      const span = Math.max(0.2, meteorAnimState.tEnd - meteorAnimState.tStart);
+      const targetTRel = meteorAnimState.tStart + frac * span;
+      meteorAnimState.startedAtMs = performance.now() - ((targetTRel - meteorAnimState.tStart) / meteorReplaySpeed) * 1000;
+      const audioEl = document.getElementById('meteorEventAudio');
+      if (audioEl && isFinite(audioEl.duration) && audioEl.duration > 0) {
+        const audioOffset = Math.max(0, Math.min(audioEl.duration, targetTRel - meteorAnimState.audioBaseTRel));
+        audioEl.currentTime = audioOffset;
+      }
+    }
+
+    function meteorToggleReplaySpeed() {
+      meteorReplaySpeed = meteorReplaySpeed === 1.0 ? 0.5 : 1.0;
+      const btn = document.getElementById('meteorSpeedBtn');
+      if (btn) {
+        btn.textContent = `速度 ${meteorReplaySpeed.toFixed(1)}x`;
+        btn.classList.toggle('active', meteorReplaySpeed < 1.0);
+      }
+      const audioEl = document.getElementById('meteorEventAudio');
+      if (audioEl) {
+        audioEl.playbackRate = meteorReplaySpeed;
+      }
+      if (meteorCurrentEventDetail) {
+        meteorTriggerStageAnimation(meteorCurrentEventDetail, false);
+      }
+    }
+
+    function meteorToggleReplayLoop() {
+      meteorReplayLoop = !meteorReplayLoop;
+      const btn = document.getElementById('meteorLoopBtn');
+      if (btn) {
+        btn.textContent = meteorReplayLoop ? 'ループ ON' : 'ループ OFF';
+        btn.classList.toggle('active', meteorReplayLoop);
+      }
+      if (meteorReplayLoop && meteorCurrentEventDetail) {
+        meteorTriggerStageAnimation(meteorCurrentEventDetail, false);
+      }
     }
 
     function meteorToggleAutoSound() {
@@ -9139,8 +9247,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const btn = document.getElementById('meteorAutoSoundBtn');
       if (btn) {
         btn.textContent = meteorAutoSoundEnabled ? '自動音声 ON' : '自動音声 OFF';
-        btn.style.borderColor = meteorAutoSoundEnabled ? 'var(--accent)' : '';
-        btn.style.color = meteorAutoSoundEnabled ? 'var(--accent)' : '';
+        btn.classList.toggle('active', meteorAutoSoundEnabled);
       }
     }
 
@@ -9150,7 +9257,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const tArr = env.t_rel_sec || [];
       const snrArr = env.snr_db || [];
       const offArr = env.peak_offset_hz || [];
-      const dur = Math.max(1.4, Number(ev.duration_sec || 0.5) + 1.8);
+      const audioBaseTRel = tArr.length > 0 ? tArr[0] : -2.0;
+      const rawEnd = tArr.length > 0 ? tArr[tArr.length - 1] : Math.max(1.2, Number(ev.duration_sec || 0.5) + 1.0);
+      const tStart = Math.max(audioBaseTRel, -0.6);
+      const tEnd = Math.max(tStart + 1.2, Math.min(rawEnd, Number(ev.duration_sec || 0.5) + 1.4));
       const evDate = ev.detected_at_utc ? new Date(ev.detected_at_utc) : new Date();
       const radiant = meteorComputeGeminidsRadiant(isNaN(evDate.getTime()) ? new Date() : evDate);
 
@@ -9165,7 +9275,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       meteorAnimState = {
         event: ev,
         startedAtMs: performance.now(),
-        totalDurSec: Math.min(12.0, dur),
+        audioBaseTRel,
+        tStart,
+        tEnd,
+        totalDurSec: Math.max(1.2, tEnd - tStart),
         tArr,
         snrArr,
         offArr,
@@ -9178,7 +9291,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const badge = document.getElementById('meteorLiveBadge');
       const badgeText = document.getElementById('meteorLiveBadgeText');
       if (badge) badge.classList.add('alert');
-      if (badgeText) badgeText.textContent = `発光 · ${ev.callsign || ev.station_id}`;
+      if (badgeText) badgeText.textContent = `再生中 · ${ev.callsign || ev.station_id}`;
 
       if (playSound) {
         const audioEl = document.getElementById('meteorEventAudio');
@@ -9187,24 +9300,67 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           if (audioEl.getAttribute('src') !== url) {
             audioEl.src = url;
           }
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
+          audioEl.playbackRate = meteorReplaySpeed;
+          const startAudioSec = Math.max(0, tStart - audioBaseTRel);
+          const startPlay = () => {
+            try { audioEl.currentTime = startAudioSec; } catch (_) {}
+            audioEl.play().catch(() => {});
+          };
+          if (audioEl.readyState >= 1) {
+            startPlay();
+          } else {
+            audioEl.addEventListener('loadedmetadata', startPlay, { once: true });
+            audioEl.load();
+          }
         }
       }
     }
 
     function meteorReplayActiveEvent(playSound) {
+      const audioEl = document.getElementById('meteorEventAudio');
+      if (playSound && audioEl && !audioEl.paused) {
+        audioEl.pause();
+        return;
+      }
       if (meteorCurrentEventDetail) {
         meteorTriggerStageAnimation(meteorCurrentEventDetail, playSound);
       }
+    }
+
+    function meteorGetReplayCursor(nowMs) {
+      if (!meteorAnimState) return null;
+      const elapsedSim = ((nowMs - meteorAnimState.startedAtMs) / 1000) * meteorReplaySpeed;
+      const loopSpan = meteorAnimState.totalDurSec + 0.55;
+      if (meteorReplayLoop && elapsedSim > loopSpan) {
+        meteorAnimState.startedAtMs = nowMs;
+        return { tRel: meteorAnimState.tStart, isPlaying: true, progress: 0 };
+      }
+      const isPlaying = elapsedSim <= meteorAnimState.totalDurSec;
+      const tRel = isPlaying
+        ? (meteorAnimState.tStart + elapsedSim)
+        : meteorAnimState.tEnd;
+      const progress = Math.max(0, Math.min(1, elapsedSim / Math.max(0.1, meteorAnimState.totalDurSec)));
+      return { tRel, isPlaying, progress };
     }
 
     function meteorStartStageLoop() {
       meteorBindAudioControls();
       if (meteorStageRaf) return;
       const tick = (nowMs) => {
-        meteorDrawLiveMap(nowMs);
-        meteorDrawLiveSky(nowMs);
+        const cursor = meteorGetReplayCursor(nowMs);
+        meteorDrawLiveMap(nowMs, cursor);
+        meteorDrawLiveSky(nowMs, cursor);
+        if (meteorCurrentEventDetail && cursor) {
+          const fill = document.getElementById('meteorAudioSeekFill');
+          const audioEl = document.getElementById('meteorEventAudio');
+          if (fill && (!audioEl || audioEl.paused)) {
+            fill.style.width = `${(cursor.progress * 100).toFixed(1)}%`;
+          }
+          if (cursor.isPlaying) {
+            meteorDrawEventWaterfall(meteorCurrentEventDetail.waterfall || {}, cursor.tRel);
+            meteorDrawEventEnvelope(meteorCurrentEventDetail.envelope || {}, cursor.tRel);
+          }
+        }
         meteorStageRaf = requestAnimationFrame(tick);
       };
       meteorStageRaf = requestAnimationFrame(tick);
@@ -9241,10 +9397,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return { snr, offsetHz, intensity };
     }
 
-    function meteorDrawLiveMap(nowMs) {
+    function meteorDrawLiveMap(nowMs, cursor) {
       const canvas = document.getElementById('meteorMapCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 300);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 520, 280);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -9295,13 +9451,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       let activeStationId = null;
       let animIntensity = 0;
       let animProgress = 0;
-      if (meteorAnimState) {
-        const elapsed = (nowMs - meteorAnimState.startedAtMs) / 1000;
-        if (elapsed <= meteorAnimState.totalDurSec) {
+      let tRelMap = -1;
+      if (meteorAnimState && cursor) {
+        tRelMap = cursor.tRel;
+        if (cursor.isPlaying) {
           activeStationId = meteorAnimState.event.station_id;
-          const sample = meteorSampleEnvelopeAt(meteorAnimState, elapsed - 0.35);
-          animIntensity = Math.max(sample.intensity, elapsed < 0.7 ? 0.65 : 0.2 * (1 - elapsed / meteorAnimState.totalDurSec));
-          animProgress = Math.max(0, Math.min(1, elapsed / Math.min(1.1, meteorAnimState.totalDurSec)));
+          const sample = meteorSampleEnvelopeAt(meteorAnimState, tRelMap);
+          const inHit = tRelMap >= -0.05 && tRelMap <= Number(meteorAnimState.event.duration_sec || 0.4) + 0.5;
+          animIntensity = inHit ? Math.max(0.55, sample.intensity) : 0.2;
+          const entrySpan = Math.max(0.35, Math.min(0.85, Number(meteorAnimState.event.duration_sec || 0.45)));
+          animProgress = Math.max(0, Math.min(1, (tRelMap + 0.15) / entrySpan));
         } else {
           const badge = document.getElementById('meteorLiveBadge');
           const badgeText = document.getElementById('meteorLiveBadgeText');
@@ -9376,30 +9535,65 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ctx.stroke();
         ctx.restore();
 
-        // 流星閃光
+        // 流星閃光・反射波紋・電波パルスドット
         if (isActive && meteorAnimState) {
-          const azRad = (meteorAnimState.radiant.azDeg + 180) * Math.PI / 180;
-          const streakLen = st.far ? 44 : 24;
-          const vx = Math.sin(azRad) * streakLen;
-          const vy = -Math.cos(azRad) * streakLen;
-          const sx = midX - vx * 0.5;
-          const sy = midY - vy * 0.5;
-          const hx = sx + vx * animProgress;
-          const hy = sy + vy * animProgress;
-
-          ctx.save();
-          ctx.strokeStyle = `rgba(234, 232, 225, ${(0.4 + 0.6 * animIntensity).toFixed(3)})`;
-          ctx.lineWidth = 2.4;
+          const pulsePhase = ((nowMs * 0.0018 * meteorReplaySpeed) % 1);
+          // Tx -> 反射点 へ向かう電波の粒
+          const p1x = tx.x + (midX - tx.x) * pulsePhase;
+          const p1y = tx.y + (midY - tx.y) * pulsePhase;
+          ctx.fillStyle = '#D4A039';
           ctx.beginPath();
-          ctx.moveTo(sx + vx * Math.max(0, animProgress - 0.55), sy + vy * Math.max(0, animProgress - 0.55));
-          ctx.lineTo(hx, hy);
-          ctx.stroke();
-
-          ctx.fillStyle = '#EAE8E1';
-          ctx.beginPath();
-          ctx.arc(hx, hy, 3 + 2 * animIntensity, 0, Math.PI * 2);
+          ctx.arc(p1x, p1y, 2.8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
+
+          // 反射点 -> 東京 RX へ跳ね返る電波の粒 (tRel >= -0.05 で発光)
+          if (tRelMap >= -0.08) {
+            const p2x = midX + (rx.x - midX) * pulsePhase;
+            const p2y = midY + (rx.y - midY) * pulsePhase;
+            ctx.fillStyle = '#4E9F76';
+            ctx.beginPath();
+            ctx.arc(p2x, p2y, 3.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 反射点の波紋リング
+            const rippleR = 6 + ((tRelMap + 0.1) * 32) % 34;
+            const rippleA = Math.max(0, (1 - rippleR / 40) * 0.65 * animIntensity);
+            ctx.strokeStyle = `rgba(212, 160, 57, ${rippleA.toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(midX, midY, rippleR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 高度100km ホットスポット上空を駆け抜ける流星閃光
+            const azRad = (meteorAnimState.radiant.azDeg + 180) * Math.PI / 180;
+            const streakLen = st.far ? 52 : 28;
+            const vx = Math.sin(azRad) * streakLen;
+            const vy = -Math.cos(azRad) * streakLen;
+            const sx = midX - vx * 0.5;
+            const sy = midY - vy * 0.5;
+            const hx = sx + vx * animProgress;
+            const hy = sy + vy * animProgress;
+
+            ctx.save();
+            ctx.strokeStyle = `rgba(234, 232, 225, ${(0.45 + 0.55 * animIntensity).toFixed(3)})`;
+            ctx.lineWidth = 2.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(sx + vx * Math.max(0, animProgress - 0.6), sy + vy * Math.max(0, animProgress - 0.6));
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(224, 122, 56, ${(0.35 * animIntensity).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(hx, hy, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#EAE8E1';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 3.4 + 2.0 * animIntensity, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
 
         // 送信局ドット
@@ -9449,10 +9643,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
     }
 
-    function meteorDrawLiveSky(nowMs) {
+    function meteorDrawLiveSky(nowMs, cursor) {
       const canvas = document.getElementById('meteorSkyCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 640, 300);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 580, 280);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -9494,8 +9688,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (radCap) {
         const stateText = nowRadiant.elDeg >= 60 ? '天頂付近'
           : nowRadiant.elDeg >= 10 ? '上昇中'
-          : '地平線下・散発帯';
-        radCap.textContent = `ふたご座放射点 仰角 ${nowRadiant.elDeg.toFixed(1)}° / 方位 ${nowRadiant.azDeg.toFixed(0)}° (${stateText}) · 放射点と実測波形からの再現`;
+          : '地平線下';
+        radCap.textContent = `ふたご座放射点 仰角 ${nowRadiant.elDeg.toFixed(1)}° / 方位 ${nowRadiant.azDeg.toFixed(0)}° (${stateText}) · 物理モデル再現`;
       }
 
       const activeRad = meteorAnimState ? meteorAnimState.radiant : nowRadiant;
@@ -9524,78 +9718,103 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         return;
       }
 
-      const elapsed = (nowMs - meteorAnimState.startedAtMs) / 1000;
       const ev = meteorAnimState.event;
       const dur = Math.max(0.25, Number(ev.duration_sec || 0.4));
-      const isPlaying = elapsed <= meteorAnimState.totalDurSec;
-      const tRel = isPlaying ? (elapsed - 0.35) : dur;
+      const isPlaying = cursor ? cursor.isPlaying : false;
+      const tRel = cursor ? cursor.tRel : dur;
+      const progress = cursor ? cursor.progress : 1.0;
       const sample = isPlaying
         ? meteorSampleEnvelopeAt(meteorAnimState, tRel)
-        : { snr: Number(ev.max_snr_db || 15), offsetHz: Number(ev.peak_offset_hz || 0), intensity: 0.25 };
+        : { snr: Number(ev.max_snr_db || 15), offsetHz: Number(ev.peak_offset_hz || 0), intensity: 0.65 };
 
       const angleRad = meteorAnimState.steepnessDeg * Math.PI / 180;
       const startY = altToY(122);
-      const endY = altToY(ev.echo_class === 'LONG_OVERDENSE' ? 82 : 89);
+      const endY = altToY(ev.echo_class === 'LONG_OVERDENSE' ? 80 : 88);
       const dropH = endY - startY;
       const horizRun = (dropH / Math.max(0.35, Math.tan(angleRad))) * meteorAnimState.dirSign;
-      const centerX = 148 + meteorAnimState.seedFrac * (W - 296);
+      const centerX = 148 + meteorAnimState.seedFrac * (W - 310);
       const x0 = centerX - horizRun * 0.5;
       const y0m = startY;
       const x1 = centerX + horizRun * 0.5;
       const y1m = endY;
 
-      const entryDur = ev.echo_class === 'HEAD_ECHO_CANDIDATE' ? 0.32 : 0.48;
-      const headProg = isPlaying ? Math.max(0, Math.min(1, elapsed / entryDur)) : 1.0;
+      // tRel = -0.15s から突入開始し、約 0.45s で高度 122km -> 88km を駆け抜ける
+      const entryDur = ev.echo_class === 'HEAD_ECHO_CANDIDATE' ? 0.32 : 0.46;
+      const elapsedFromEntry = tRel + 0.15;
+      const headProg = isPlaying ? Math.max(0, Math.min(1, elapsedFromEntry / entryDur)) : 1.0;
       const fadeOut = isPlaying
-        ? Math.max(0.18, 1 - Math.max(0, tRel - dur) / 1.4)
-        : 0.22; // 再生終了後も静かな残光ゴーストを保持
+        ? (elapsedFromEntry < 0 ? 0 : Math.max(0.35, 1 - Math.max(0, tRel - dur) / 1.2))
+        : 0.55; // 再生終了後も軌跡がはっきり視認できる明るさを保持
 
-      const windElapsed = isPlaying ? elapsed : Math.min(3.0, dur);
-      const windAmp = Math.min(30, Math.abs(sample.offsetHz) * 0.07 + (ev.echo_class === 'LONG_OVERDENSE' ? windElapsed * 5.0 : windElapsed * 1.4));
-      const segments = 24;
+      const windElapsed = isPlaying ? Math.max(0, elapsedFromEntry) : Math.min(2.6, dur + 0.4);
+      const windAmp = Math.min(30, Math.abs(sample.offsetHz) * 0.07 + (ev.echo_class === 'LONG_OVERDENSE' ? windElapsed * 5.2 : windElapsed * 1.5));
+      const segments = 28;
       const maxSeg = Math.max(2, Math.floor(segments * headProg));
-      const baseAlpha = Math.min(1, (0.28 + 0.72 * sample.intensity) * fadeOut);
+      const baseAlpha = Math.min(1, (0.38 + 0.62 * sample.intensity) * fadeOut);
       const trailColor = ev.echo_class === 'LONG_OVERDENSE'
         ? `rgba(212, 160, 57, ${baseAlpha.toFixed(3)})`
         : ev.echo_class === 'HEAD_ECHO_CANDIDATE'
         ? `rgba(201, 83, 75, ${baseAlpha.toFixed(3)})`
         : `rgba(92, 158, 173, ${baseAlpha.toFixed(3)})`;
 
-      ctx.save();
-      ctx.strokeStyle = trailColor;
-      ctx.lineWidth = (ev.echo_class === 'LONG_OVERDENSE' ? 3.2 : 2.2) + Math.min(5, windElapsed * 1.2) * sample.intensity;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let i = 0; i <= maxSeg; i++) {
-        const u = i / segments;
-        const age = Math.max(0, windElapsed - u * entryDur);
-        const sway = Math.sin(u * Math.PI * 2.5 + windElapsed * 1.4) * windAmp * Math.min(1, age * 0.7) * Math.sin(u * Math.PI);
-        const px = x0 + (x1 - x0) * u + sway;
-        const py = y0m + (y1m - y0m) * u;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-
-      if (isPlaying && (headProg < 1 || sample.intensity > 0.35)) {
-        ctx.strokeStyle = `rgba(234, 232, 225, ${(baseAlpha * 0.85).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      }
-      if (isPlaying && headProg > 0 && headProg < 1) {
-        const hx = x0 + (x1 - x0) * headProg;
-        const hy = y0m + (y1m - y0m) * headProg;
-        ctx.fillStyle = '#EAE8E1';
+      if (headProg > 0.01) {
+        ctx.save();
+        // 外側の拡散プラズマ柱
+        ctx.strokeStyle = trailColor;
+        ctx.lineWidth = (ev.echo_class === 'LONG_OVERDENSE' ? 6.0 : 4.2) + Math.min(6, windElapsed * 1.4) * sample.intensity;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(hx, hy, 3.8 + 2.8 * sample.intensity, 0, Math.PI * 2);
-        ctx.fill();
+        for (let i = 0; i <= maxSeg; i++) {
+          const u = i / segments;
+          const age = Math.max(0, windElapsed - u * entryDur);
+          const sway = Math.sin(u * Math.PI * 2.5 + windElapsed * 1.5) * windAmp * Math.min(1, age * 0.7) * Math.sin(u * Math.PI);
+          const px = x0 + (x1 - x0) * u + sway;
+          const py = y0m + (y1m - y0m) * u;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // 中心の白熱コア
+        ctx.strokeStyle = `rgba(234, 232, 225, ${(baseAlpha * 0.92).toFixed(3)})`;
+        ctx.lineWidth = isPlaying ? 2.0 : 1.4;
+        ctx.stroke();
+
+        // 突入中の流星ヘッド (2層ハロー + 白熱コア)
+        if (isPlaying && headProg > 0 && headProg < 1) {
+          const hx = x0 + (x1 - x0) * headProg;
+          const hy = y0m + (y1m - y0m) * headProg;
+          ctx.fillStyle = `rgba(224, 122, 56, ${(0.35 + 0.35 * sample.intensity).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 12 + 5 * sample.intensity, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#EAE8E1';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4.5 + 2.8 * sample.intensity, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ピーク発光コールアウト (視認性向上)
+        if (headProg >= 0.45) {
+          const midPx = (x0 + x1) / 2;
+          const midPy = (y0m + y1m) / 2;
+          ctx.fillStyle = isPlaying ? '#EAE8E1' : '#9E9B93';
+          ctx.font = '10.5px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`PEAK ${Number(ev.max_snr_db || 0).toFixed(1)} dB`, midPx + 14, midPy);
+        }
+        ctx.restore();
+      } else if (isPlaying) {
+        ctx.fillStyle = '#9E9B93';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`突入直前 (${tRel.toFixed(2)} s)...`, W / 2, (y110 + y85) / 2 + 4);
       }
-      ctx.restore();
 
       // 静かな右上テレメトリ枠
-      ctx.fillStyle = 'rgba(20, 20, 19, 0.86)';
+      ctx.fillStyle = 'rgba(20, 20, 19, 0.88)';
       ctx.fillRect(W - 224, 12, 212, 64);
-      ctx.strokeStyle = 'rgba(234, 232, 225, 0.14)';
+      ctx.strokeStyle = 'rgba(234, 232, 225, 0.16)';
       ctx.lineWidth = 1;
       ctx.strokeRect(W - 224, 12, 212, 64);
       ctx.font = '11px JetBrains Mono, monospace';
@@ -9603,9 +9822,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       ctx.fillStyle = '#EAE8E1';
       ctx.fillText(`${ev.station_name || ev.station_id} (${ev.callsign || ''})`, W - 214, 29);
       ctx.fillStyle = '#9E9B93';
-      ctx.fillText(isPlaying ? `t ${tRel.toFixed(2)} s · SNR ${sample.snr.toFixed(1)} dB` : `最大 ${Number(ev.max_snr_db || 0).toFixed(1)} dB · 持続 ${dur.toFixed(2)} s`, W - 214, 47);
+      ctx.fillText(isPlaying ? `t ${tRel >= 0 ? '+' : ''}${tRel.toFixed(2)} s · SNR ${sample.snr.toFixed(1)} dB` : `最大 ${Number(ev.max_snr_db || 0).toFixed(1)} dB · 持続 ${dur.toFixed(2)} s`, W - 214, 47);
       ctx.fillStyle = '#E07A38';
-      ctx.fillText(`Δf ${sample.offsetHz >= 0 ? '+' : ''}${sample.offsetHz.toFixed(1)} Hz · 入射 ${meteorAnimState.steepnessDeg.toFixed(0)}°`, W - 214, 65);
+      ctx.fillText(`Δf ${sample.offsetHz >= 0 ? '+' : ''}${sample.offsetHz.toFixed(1)} Hz · ${meteorReplaySpeed.toFixed(1)}x`, W - 214, 65);
+
+      // Canvas 最下端のリプレイ進行バー
+      ctx.fillStyle = 'rgba(234, 232, 225, 0.08)';
+      ctx.fillRect(0, H - 3, W, 3);
+      ctx.fillStyle = '#E07A38';
+      ctx.fillRect(0, H - 3, W * progress, 3);
     }
 
     function meteorColorRamp(norm) {
@@ -9970,15 +10195,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       container.innerHTML = filtered.map(ev => {
         const active = ev.s3_key === meteorSelectedEventKey ? ' active' : '';
+        const shortName = (meteorGeoStations[ev.station_id] && meteorGeoStations[ev.station_id].short) || ev.station_name || ev.station_id;
         return `
           <div class="meteor-event-item${active}" onclick="meteorSelectEvent('${encodeURIComponent(ev.s3_key)}')">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <span class="mono-num" style="font-size:0.8rem; font-weight:500; color:var(--text-primary);">${meteorFormatJst(ev.detected_at_utc)}</span>
+              <span class="mono-num" style="font-size:0.78rem; font-weight:500; color:var(--text-primary); white-space:nowrap;">${meteorFormatJst(ev.detected_at_utc)}</span>
               ${meteorClassBadgeHtml(ev.echo_class)}
             </div>
-            <div class="mono-num" style="font-size:0.75rem; color:var(--text-secondary); display:flex; justify-content:space-between; gap:8px;">
-              <span>${ev.station_name || ev.station_id} (${ev.callsign || ''})</span>
-              <span>${Number(ev.max_snr_db).toFixed(1)} dB · ${Number(ev.duration_sec).toFixed(2)} s</span>
+            <div class="mono-num" style="font-size:0.74rem; color:var(--text-secondary); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${shortName} (${ev.callsign || ''})</span>
+              <span style="white-space:nowrap; flex-shrink:0;">${Number(ev.max_snr_db).toFixed(1)} dB · ${Number(ev.duration_sec).toFixed(2)} s</span>
             </div>
           </div>
         `;
@@ -10033,7 +10259,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         if (playBtn) {
           playBtn.disabled = false;
-          playBtn.textContent = '再生';
+          playBtn.textContent = '音付きリプレイ';
         }
         if (dlLink) {
           dlLink.href = audioUrl;
@@ -10143,10 +10369,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
     }
 
-    function meteorDrawEventWaterfall(wf) {
+    function meteorDrawEventWaterfall(wf, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailWfCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 760, 220);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 196);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10161,33 +10387,38 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         return;
       }
 
-      const padL = 58, padR = 14, padT = 12, padB = 28;
+      const padL = 56, padR = 12, padT = 10, padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const nT = grid.length;
       const nF = grid[0].length;
+      const cacheKey = `${meteorSelectedEventKey || ''}_${nT}_${nF}`;
 
-      const off = document.createElement('canvas');
-      off.width = nT;
-      off.height = nF;
-      const offCtx = off.getContext('2d');
-      const img = offCtx.createImageData(nT, nF);
-      for (let t = 0; t < nT; t++) {
-        const row = grid[t];
-        for (let f = 0; f < nF; f++) {
-          const norm = (row[f] - 1.0) / 21.0;
-          const [r, g, b] = meteorColorRamp(norm);
-          const yIdx = nF - 1 - f;
-          const idx = (yIdx * nT + t) * 4;
-          img.data[idx] = r;
-          img.data[idx + 1] = g;
-          img.data[idx + 2] = b;
-          img.data[idx + 3] = 255;
+      if (meteorWfCacheKey !== cacheKey || !meteorWfCacheCanvas) {
+        const off = document.createElement('canvas');
+        off.width = nT;
+        off.height = nF;
+        const offCtx = off.getContext('2d');
+        const img = offCtx.createImageData(nT, nF);
+        for (let t = 0; t < nT; t++) {
+          const row = grid[t];
+          for (let f = 0; f < nF; f++) {
+            const norm = (row[f] - 1.0) / 21.0;
+            const [r, g, b] = meteorColorRamp(norm);
+            const yIdx = nF - 1 - f;
+            const idx = (yIdx * nT + t) * 4;
+            img.data[idx] = r;
+            img.data[idx + 1] = g;
+            img.data[idx + 2] = b;
+            img.data[idx + 3] = 255;
+          }
         }
+        offCtx.putImageData(img, 0, 0);
+        meteorWfCacheKey = cacheKey;
+        meteorWfCacheCanvas = off;
       }
-      offCtx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(off, padL, padT, plotW, plotH);
+      ctx.drawImage(meteorWfCacheCanvas, padL, padT, plotW, plotH);
 
       const midY = padT + plotH / 2;
       ctx.strokeStyle = 'rgba(234, 232, 225, 0.2)';
@@ -10201,7 +10432,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const tMax = times[times.length - 1] ?? 1;
       if (tMax > tMin && tMin <= 0 && tMax >= 0) {
         const x0 = padL + ((0 - tMin) / (tMax - tMin)) * plotW;
-        ctx.strokeStyle = 'rgba(224, 122, 56, 0.75)';
+        ctx.strokeStyle = 'rgba(234, 232, 225, 0.35)';
         ctx.beginPath();
         ctx.moveTo(x0, padT);
         ctx.lineTo(x0, padT + plotH);
@@ -10209,27 +10440,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
       ctx.setLineDash([]);
 
+      // リプレイ同期プレイヘッド縦線
+      if (playheadTRel !== null && tMax > tMin && playheadTRel >= tMin && playheadTRel <= tMax) {
+        const xp = padL + ((playheadTRel - tMin) / (tMax - tMin)) * plotW;
+        ctx.strokeStyle = '#E07A38';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(xp, padT);
+        ctx.lineTo(xp, padT + plotH);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+
       const fMin = freqs[0] ?? -1000;
       const fMax = freqs[freqs.length - 1] ?? 1000;
       ctx.fillStyle = '#9E9B93';
-      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.font = '10.5px JetBrains Mono, monospace';
       ctx.textAlign = 'right';
       ctx.fillText(`+${Math.round(fMax)}Hz`, padL - 6, padT + 10);
       ctx.fillText('0Hz', padL - 6, midY + 4);
       ctx.fillText(`${Math.round(fMin)}Hz`, padL - 6, padT + plotH);
 
       ctx.textAlign = 'left';
-      ctx.fillText(`${tMin.toFixed(1)} s`, padL, H - 8);
+      ctx.fillText(`${tMin.toFixed(1)} s`, padL, H - 7);
       ctx.textAlign = 'center';
-      ctx.fillText('t = 0 s (検出開始)', padL + plotW / 2, H - 8);
+      ctx.fillText('t = 0 s', padL + plotW / 2, H - 7);
       ctx.textAlign = 'right';
-      ctx.fillText(`+${tMax.toFixed(1)} s`, padL + plotW, H - 8);
+      ctx.fillText(`+${tMax.toFixed(1)} s`, padL + plotW, H - 7);
     }
 
-    function meteorDrawEventEnvelope(env) {
+    function meteorDrawEventEnvelope(env, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailEnvCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 760, 164);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 480, 196);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10238,7 +10481,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const offs = env.peak_offset_hz || [];
       if (times.length < 2) return;
 
-      const padL = 58, padR = 56, padT = 14, padB = 24;
+      const padL = 48, padR = 50, padT = 12, padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const tMin = times[0];
@@ -10247,7 +10490,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const minSnr = Math.min(4, ...snrs);
 
       ctx.strokeStyle = 'rgba(234, 232, 225, 0.08)';
-      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.font = '10.5px JetBrains Mono, monospace';
       for (let g = 0; g <= 3; g++) {
         const y = padT + (plotH * g) / 3;
         ctx.beginPath();
@@ -10281,11 +10524,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
       });
 
+      // リプレイ同期プレイヘッド縦線
+      if (playheadTRel !== null && tMax > tMin && playheadTRel >= tMin && playheadTRel <= tMax) {
+        const xp = padL + ((playheadTRel - tMin) / (tMax - tMin)) * plotW;
+        ctx.strokeStyle = '#E07A38';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(xp, padT);
+        ctx.lineTo(xp, padT + plotH);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+
       ctx.fillStyle = '#E07A38';
       ctx.textAlign = 'left';
-      ctx.fillText('+1 kHz', W - padR + 6, padT + 9);
-      ctx.fillText('0 Hz', W - padR + 6, padT + plotH / 2 + 4);
-      ctx.fillText('-1 kHz', W - padR + 6, padT + plotH);
+      ctx.fillText('+1 kHz', W - padR + 5, padT + 9);
+      ctx.fillText('0 Hz', W - padR + 5, padT + plotH / 2 + 4);
+      ctx.fillText('-1 kHz', W - padR + 5, padT + plotH);
     }
   </script>
 </body>

@@ -1314,6 +1314,8 @@ class TestPerformanceOptimizations(unittest.TestCase):
             "meteorComputeGeminidsRadiant",
             "meteorTriggerStageAnimation",
             "meteorReplayActiveEvent",
+            "meteorToggleReplaySpeed",
+            "meteorToggleReplayLoop",
             "meteorToggleAutoSound",
             "meteorGlobalInsight",
             "meteorEventInsight",
