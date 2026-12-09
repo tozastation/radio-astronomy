@@ -3240,7 +3240,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 10px 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -3270,7 +3270,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       align-items: stretch;
     }
     .meteor-grid-2 {
@@ -3290,7 +3290,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .meteor-event-sidebar {
       display: flex;
       flex-direction: column;
-      max-height: 676px;
+      max-height: 644px;
     }
     .meteor-replay-bar {
       display: flex;
@@ -3300,8 +3300,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 6px 10px;
-      margin-bottom: 6px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
     .meteor-replay-btn {
       background: var(--bg-elevated);
@@ -3309,7 +3309,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       border: 1px solid var(--border-strong);
       border-radius: 4px;
       height: 28px;
-      padding: 0 10px;
+      padding: 0 12px;
       font-size: 0.73rem;
       font-weight: 500;
       cursor: pointer;
@@ -3355,7 +3355,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-height: 28px;
       margin-bottom: 8px;
     }
@@ -3453,19 +3453,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       width: 100%;
     }
     .meteor-stage-canvas {
-      height: 224px;
+      height: 204px;
     }
     .meteor-chart-canvas {
-      height: 210px;
+      height: 208px;
     }
     .meteor-wf-canvas {
-      height: 164px;
+      height: 148px;
     }
     .meteor-env-canvas {
-      height: 164px;
+      height: 148px;
     }
     .meteor-stage-note {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       margin-top: 4px;
       line-height: 1.35;
@@ -3479,15 +3479,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-right: 2px;
+      gap: 8px;
+      padding-right: 4px;
     }
     .meteor-event-item {
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       border-left: 2px solid transparent;
       border-radius: 4px;
-      padding: 8px 10px;
+      padding: 8px 12px;
       cursor: pointer;
       transition: border-color 150ms var(--ease-instrument), background-color 150ms var(--ease-instrument);
     }
@@ -3653,7 +3653,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       line-height: 1.55;
     }
     .meteor-event-insight {
-      margin-top: 10px;
+      margin-top: 8px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
@@ -3662,12 +3662,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
-      padding: 8px 10px;
+      padding: 8px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       font-size: 0.72rem;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .meteor-event-insight-key {
       color: var(--accent);
@@ -9393,9 +9393,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         meteorDrawLiveSky(nowMs, cursor);
         if (meteorCurrentEventDetail && cursor) {
           const fill = document.getElementById('meteorAudioSeekFill');
+          const timeEl = document.getElementById('meteorAudioTime');
           const audioEl = document.getElementById('meteorEventAudio');
           if (fill && (!audioEl || audioEl.paused)) {
             fill.style.width = `${(cursor.progress * 100).toFixed(1)}%`;
+            if (timeEl && meteorAnimState) {
+              const curSim = cursor.progress * meteorAnimState.totalDurSec;
+              timeEl.textContent = `${meteorFormatSec(curSim)} / ${meteorFormatSec(meteorAnimState.totalDurSec)}`;
+            }
           }
           if (cursor.isPlaying) {
             meteorDrawEventWaterfall(meteorCurrentEventDetail.waterfall || {}, cursor.tRel);
@@ -9441,7 +9446,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawLiveMap(nowMs, cursor) {
       const canvas = document.getElementById('meteorMapCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 520, 224);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 520, 204);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -9687,7 +9692,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawLiveSky(nowMs, cursor) {
       const canvas = document.getElementById('meteorSkyCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 580, 224);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 580, 204);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10421,7 +10426,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawEventWaterfall(wf, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailWfCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 164);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 560, 148);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
@@ -10521,7 +10526,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorDrawEventEnvelope(env, playheadTRel = null) {
       const canvas = document.getElementById('meteorDetailEnvCanvas');
       if (!canvas) return;
-      const { ctx, W, H } = meteorSetupCanvas(canvas, 480, 164);
+      const { ctx, W, H } = meteorSetupCanvas(canvas, 480, 148);
       ctx.fillStyle = '#0E0E0D';
       ctx.fillRect(0, 0, W, H);
 
