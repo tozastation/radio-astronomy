@@ -54,7 +54,7 @@ def resolve_falco_ui_url(explicit_url: str | None = None, user_pass: str = DEFAU
         return candidate.rstrip("/")
 
     req = urllib.request.Request(
-        f"{DEFAULT_LOCAL_URL}/api/v1/events/search?limit=1",
+        f"{DEFAULT_LOCAL_URL}/api/v1/healthz",
         headers={"Authorization": _basic_auth_header(user_pass)},
     )
     try:
@@ -101,8 +101,27 @@ def fetch_falco_events(
             "Accept": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            raw_body = exc.read().decode("utf-8", errors="replace").strip()
+            if raw_body:
+                try:
+                    parsed = json.loads(raw_body)
+                    if isinstance(parsed, dict) and parsed.get("message"):
+                        detail = str(parsed["message"]).strip()
+                    else:
+                        detail = raw_body[:200]
+                except json.JSONDecodeError:
+                    detail = raw_body[:200]
+        except Exception:
+            detail = ""
+        if detail:
+            raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason} ({detail})") from exc
+        raise
 
     results = payload.get("results") or []
     if since_hours <= 0:

@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from unittest import mock
 
@@ -129,6 +131,44 @@ class TestCollectFalcoEdrSummary(unittest.TestCase):
         self.assertIn("| `1.1.1.1` | `one.one.one.one` | APNIC-LABS | `80, 8443` | 2 |", md)
         self.assertIn("[Warning] **Outbound Connection to Non-Standard Public Port**", md)
         self.assertNotIn("[Notice]", md)
+
+    def test_resolve_falco_ui_url_probes_healthz(self) -> None:
+        captured: list[str] = []
+
+        class _DummyHealthResp:
+            status = 200
+
+            def __enter__(self) -> "_DummyHealthResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+        def _fake_urlopen(req: object, timeout: float = 1.5) -> _DummyHealthResp:
+            captured.append(getattr(req, "full_url", ""))
+            return _DummyHealthResp()
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("FALCO_UI_URL", None)
+            with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+                url = edr.resolve_falco_ui_url()
+
+        self.assertEqual(url, edr.DEFAULT_LOCAL_URL)
+        self.assertEqual(captured, [f"{edr.DEFAULT_LOCAL_URL}/api/v1/healthz"])
+
+    def test_fetch_falco_events_includes_json_error_message(self) -> None:
+        err = urllib.error.HTTPError(
+            url="http://127.0.0.1:30282/api/v1/events/search?limit=500",
+            code=400,
+            msg="Bad Request",
+            hdrs=None,
+            fp=io.BytesIO(b'{"message":"eventIndex: no such index"}'),
+        )
+        with mock.patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(RuntimeError) as ctx:
+                edr.fetch_falco_events("http://127.0.0.1:30282")
+        self.assertIn("HTTP Error 400: Bad Request", str(ctx.exception))
+        self.assertIn("eventIndex: no such index", str(ctx.exception))
 
 
 if __name__ == "__main__":
