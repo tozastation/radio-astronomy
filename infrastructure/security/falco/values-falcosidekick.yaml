@@ -29,8 +29,8 @@ webui:
   enabled: true
   replicaCount: 1
   loglevel: "info"
-  # イベント保持期間 (メモリ・Redis 肥大化防止のため 7 日間に制限)
-  ttl: "7d"
+  # イベント保持期間 (日次健全性チェックは直近 24h を参照するため 3 日間に抑え RediSearch インデックス肥大化を防ぐ)
+  ttl: "3d"
   # 初期認証情報。運用時は強固なパスワードまたは existingSecret への変更を推奨
   user: "admin:admin"
   disableauth: false
@@ -56,10 +56,13 @@ webui:
     customConfig:
       - "maxmemory 128mb"
       - "maxmemory-policy allkeys-lru"
+    # redis-stack-server (RediSearch/ReJSON/RedisGears) は maxmemory 計測外に
+    # 転置インデックスやモジュール用メモリを確保するため、192Mi では OOMKilled になり
+    # emptyDir 再起動時に eventIndex が消失する。十分なヘッドルームとして 512Mi を確保する。
     resources:
       requests:
         cpu: 20m
-        memory: 64Mi
+        memory: 128Mi
       limits:
         cpu: 200m
-        memory: 192Mi
+        memory: 512Mi
