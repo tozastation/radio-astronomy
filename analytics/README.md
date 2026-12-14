@@ -99,6 +99,13 @@ analytics/.venv/bin/python analytics/scripts/sync_s3_to_duckdb.py --galactic-day
 # 2. dbt build 実行 + S3 へレポート公開
 analytics/.venv/bin/python analytics/scripts/generate_review_context.py --run-dbt --publish-s3
 
-# 3. テスト実行（ローカル）
+# 3. openCAESAR (OML) のビルド・推論検証 (Openllet)
+(cd analytics/oml && ./gradlew build --no-daemon)
+
+# 4. Ontop (VKG / DuckDB) による SPARQL V&V 実行 + S3 へ ontology_report.json 公開
+analytics/ontop/setup_ontop.sh
+analytics/.venv/bin/python analytics/scripts/generate_ontology_report.py --publish-s3
+
+# 5. テスト実行（ローカル）
 mise exec uv@0.9.11 -- uv run --python 3.12 --with dbt-duckdb --with pyyaml --with pytest python -m pytest analytics/tests/ -v
 ```

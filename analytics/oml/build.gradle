@@ -1,0 +1,66 @@
+/*
+ * openCAESAR OML build configuration for radio-astronomy
+ * Reference: https://github.com/opencaesar/oml-template
+ */
+buildscript {
+    ext {
+        oml = '2.+'
+        owl = '2.+'
+    }
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.yaml:snakeyaml:2.+"
+        classpath "io.opencaesar.owl:owl-reason-gradle:$owl"
+        classpath "io.opencaesar.oml:oml-merge-gradle:$oml"
+        classpath "io.opencaesar.adapters:oml2owl-gradle:$oml"
+    }
+}
+
+apply plugin: 'base'
+apply plugin: 'oml'
+
+ext.oml = new org.yaml.snakeyaml.Yaml().load(file("oml.yml").text)
+
+var dataset_name = hasProperty("dataset") ? getProperty("dataset") : oml.datasets.entrySet().iterator().next().getKey()
+oml.dataset = oml.datasets.get(dataset_name)
+oml.dataset.name = dataset_name
+
+repositories {
+    mavenLocal()
+    oml.repositories.each { u -> maven { url = u } }
+}
+
+dependencies {
+    oml.dependencies.each { oml it }
+}
+
+task downloadDependencies(type: io.opencaesar.oml.merge.OmlMergeTask, group: "oml", dependsOn: configurations.oml) {
+    inputZipPaths = configurations.oml.files
+    outputCatalogFolder = file('build/oml')
+}
+
+task oml2owl(type: io.opencaesar.oml2owl.Oml2OwlTask, group: "oml", dependsOn: downloadDependencies) {
+    inputCatalogPath = file('catalog.xml')
+    outputCatalogPath = file('build/owl/catalog.xml')
+    generateRules = true
+}
+
+task reason(type: io.opencaesar.owl.reason.OwlReasonTask, group: "oml", dependsOn: oml2owl) {
+    catalogPath = file('build/owl/catalog.xml')
+    inputOntologyIri = oml.dataset.iri
+    specs = [
+        "$oml.dataset.iri/classes = ALL_SUBCLASS",
+        "$oml.dataset.iri/properties = INVERSE_PROPERTY | ALL_SUBPROPERTY",
+        "$oml.dataset.iri/individuals = ALL_INSTANCE | DATA_PROPERTY_VALUE | OBJECT_PROPERTY_VALUE | SAME_AS"
+    ]
+    reportPath = file("build/logs/${oml.dataset.name}/reasoning.xml")
+    uniqueNames = false
+}
+
+tasks.named('build') {
+    group = "oml"
+    dependsOn reason
+}

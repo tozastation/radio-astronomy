@@ -3100,6 +3100,99 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
     }
     /* 05 / ANALYTICS Workspace */
+    /* 07 / ONTOLOGY Workspace */
+    .ont-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) {
+      .ont-kpi-grid { grid-template-columns: 1fr; }
+    }
+    .ont-kpi-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .ont-kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .ont-kpi-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .ont-kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .ont-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .ont-badge-pass { background: rgba(74, 222, 128, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .ont-badge-fail { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .ont-badge-nodata { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .ont-vv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .ont-vv-grid { grid-template-columns: 1fr; }
+    }
+    .ont-vv-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .ont-vv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ont-vv-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+    .ont-vv-action {
+      font-size: 0.74rem;
+      color: #5c9ead;
+      margin-top: 6px;
+    }
+    .ont-graph-wrap {
+      overflow-x: auto;
+      background: rgba(18, 20, 24, 0.72);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .ont-node-inspector {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
     .analytics-status-bar {
       display: flex;
       justify-content: space-between;
@@ -3958,6 +4051,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <button type="button" id="wsTabArchive" class="ws-tab-btn" onclick="switchWorkspace('archive')">04 / バックアップ</button>
       <button type="button" id="wsTabAnalytics" class="ws-tab-btn" onclick="switchWorkspace('analytics')">05 / 分析・診断</button>
       <button type="button" id="wsTabMeteor" class="ws-tab-btn" onclick="switchWorkspace('meteor')">06 / 流星 HRO</button>
+      <button type="button" id="wsTabOntology" class="ws-tab-btn" onclick="switchWorkspace('ontology')">07 / オントロジー</button>
     </nav>
     <div class="header-actions">
       <button type="button" id="btnFuturePassesToggle" class="btn-refresh btn-passes" onclick="openFuturePassesModal()">
@@ -5117,6 +5211,82 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </section>
       </div>
     </div><!-- /#wsMeteor -->
+
+    <!-- 07 / ONTOLOGY Workspace -->
+    <div id="wsOntology" class="workspace-pane">
+      <div class="workspace-panel">
+        <div class="workspace-panel-header">
+          <div>
+            <span class="workspace-panel-code">07 / オントロジー</span>
+            <span class="workspace-panel-title">openCAESAR (OML) × Ontop (VKG) デジタルスレッド &amp; 要件 V&amp;V</span>
+          </div>
+          <button type="button" class="btn-refresh" onclick="ontLoadReport(true)">更新</button>
+        </div>
+
+        <div id="ontStatusBar" class="analytics-status-bar">
+          <span>状態: 待機中...</span>
+          <span class="mono-num">S3: analytics/ontology_report.json</span>
+        </div>
+
+        <div class="ont-kpi-grid">
+          <div class="ont-kpi-card">
+            <div class="ont-kpi-label">openCAESAR / Openllet 推論</div>
+            <div id="ontKpiReason" class="ont-kpi-value">-</div>
+            <div id="ontKpiReasonSub" class="ont-kpi-sub">Consistency / Satisfiability</div>
+          </div>
+          <div class="ont-kpi-card">
+            <div class="ont-kpi-label">要件検証 (V&amp;V) ステータス</div>
+            <div id="ontKpiVV" class="ont-kpi-value">-</div>
+            <div id="ontKpiVVSub" class="ont-kpi-sub">PASS / FAIL / NO_DATA</div>
+          </div>
+          <div class="ont-kpi-card">
+            <div class="ont-kpi-label">Ontop VKG (SPARQL → DuckDB)</div>
+            <div id="ontKpiOntop" class="ont-kpi-value">-</div>
+            <div id="ontKpiOntopSub" class="ont-kpi-sub">OWL 2 QL + W3C SOSA / PROV-O</div>
+          </div>
+        </div>
+
+        <div class="analytics-card" style="margin-bottom: 14px;">
+          <div class="analytics-card-title">
+            <span>OML システム・オントロジー図 (openCAESAR)</span>
+            <span class="analytics-card-sub">ノードクリックで OML プロパティと接続関係を表示</span>
+          </div>
+          <div class="analytics-lineage-legend">
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#5c9ead;"></span>地上局 (Ground)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#7a9e7e;"></span>衛星 (Spacecraft)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#6fa89c;"></span>信号 (Signal)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#d4a039;"></span>MLモデル (ML)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#e07a38;"></span>認識論 (Epistemic)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#c95d63;"></span>要件 (Requirement)</span>
+            <span class="analytics-lineage-legend-item"><span class="analytics-lineage-dot" style="background:#4ade80;"></span>検証 (Verification)</span>
+          </div>
+          <div class="ont-graph-wrap">
+            <svg id="ontGraphSvg" width="1120" height="420" viewBox="0 0 1120 420" role="img" aria-label="OML システムオントロジー図"></svg>
+          </div>
+          <div id="ontNodeInspector" class="ont-node-inspector">ノードをクリックすると OML クラス、プロパティ、ソースファイル、接続エッジの詳細を表示します。</div>
+        </div>
+
+        <div class="analytics-card" style="margin-bottom: 14px;">
+          <div class="analytics-card-title">
+            <span>運用要件 V&amp;V ボード (Ontop SPARQL 検証)</span>
+            <span class="analytics-card-sub">OML Requirement × DuckDB 実測データ</span>
+          </div>
+          <div id="ontVvContainer" class="ont-vv-grid">
+            <div style="color: var(--text-muted); font-size: 0.8rem;">読み込み中...</div>
+          </div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-title">
+            <span>W3C SOSA / PROV-O 来歴クエリ結果 (WeatherSatellite サブクラス推論)</span>
+            <span class="analytics-card-sub">provenance_weather_passes.rq</span>
+          </div>
+          <div id="ontSosaContainer" style="overflow-x: auto;">
+            <div style="color: var(--text-muted); font-size: 0.8rem;">読み込み中...</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#wsOntology -->
   </div><!-- /.workspace-shell -->
 
   <!-- Satellite Pass Replay & GIF Clipper Modal -->
@@ -5254,6 +5424,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         archive: { pane: 'wsArchive', tab: 'wsTabArchive' },
         analytics: { pane: 'wsAnalytics', tab: 'wsTabAnalytics' },
         meteor: { pane: 'wsMeteor', tab: 'wsTabMeteor' },
+        ontology: { pane: 'wsOntology', tab: 'wsTabOntology' },
       };
       if (!map[ws]) ws = 'console';
       Object.keys(map).forEach(k => {
@@ -5298,6 +5469,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           meteorPollTimer = setInterval(meteorFetchObservations, 5000);
         }
         if (typeof meteorStartStageLoop === 'function') meteorStartStageLoop();
+      } else if (ws === 'ontology') {
+        ontLoadReport(false);
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -11327,6 +11500,256 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         if (btn) btn.disabled = false;
       }
     }
+    // =========================================================================
+    // 07 / ONTOLOGY Workspace (openCAESAR OML + Ontop VKG)
+    // =========================================================================
+    let ontCachedReport = null;
+    let ontSelectedNodeId = null;
+
+    function ontEscHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function ontLoadReport(forceReload) {
+      if (ontCachedReport && !forceReload) {
+        ontRenderAll(ontCachedReport);
+        return;
+      }
+      const statusEl = document.getElementById('ontStatusBar');
+      if (statusEl) {
+        statusEl.innerHTML = '<span>状態: S3 からオントロジーレポートを取得中...</span><span class="mono-num">S3: analytics/ontology_report.json</span>';
+      }
+      try {
+        const resp = await fetch('/api/analytics/ontology', { cache: 'no-store' });
+        const data = await resp.json();
+        if (!data || data.available === false) {
+          const msg = (data && data.error) ? data.error : 'analytics/ontology_report.json が未生成です';
+          if (statusEl) {
+            statusEl.innerHTML = `<span>未公開: ${ontEscHtml(msg)}</span><span class="mono-num">generate_ontology_report.py --publish-s3 を実行してください</span>`;
+          }
+          document.getElementById('ontVvContainer').innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;">オントロジーレポートがまだ S3 に公開されていません。</div>';
+          document.getElementById('ontSosaContainer').innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;">データなし</div>';
+          return;
+        }
+        ontCachedReport = data;
+        ontRenderAll(data);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = `<span>取得エラー: ${ontEscHtml(err.message)}</span><span class="mono-num">S3: analytics/ontology_report.json</span>`;
+        }
+      }
+    }
+
+    function ontRenderAll(data) {
+      const statusEl = document.getElementById('ontStatusBar');
+      const genAt = data.generated_at_utc ? String(data.generated_at_utc).replace('T', ' ').slice(0, 19) + ' UTC' : '-';
+      if (statusEl) {
+        statusEl.innerHTML = `<span>最終生成: <strong class="mono-num">${ontEscHtml(genAt)}</strong></span><span class="mono-num">S3: analytics/ontology_report.json</span>`;
+      }
+
+      const reason = data.oml_reasoning || {};
+      const reasonBadge = reason.status === 'CONSISTENT'
+        ? '<span class="ont-badge ont-badge-pass">CONSISTENT</span>'
+        : (reason.status === 'INCONSISTENT'
+          ? '<span class="ont-badge ont-badge-fail">INCONSISTENT</span>'
+          : '<span class="ont-badge ont-badge-nodata">NOT_RUN</span>');
+      document.getElementById('ontKpiReason').innerHTML = reasonBadge;
+      document.getElementById('ontKpiReasonSub').textContent = `Satisfiable クラス: ${reason.satisfiable_count || 0}`;
+
+      const vvSum = data.vv_summary || {};
+      document.getElementById('ontKpiVV').innerHTML =
+        `<span style="color:#4ade80;">${vvSum.pass || 0} PASS</span> / <span style="color:#f87171;">${vvSum.fail || 0} FAIL</span>`;
+      document.getElementById('ontKpiVVSub').textContent = `全 ${vvSum.total || 0} 要件 (NO_DATA: ${vvSum.no_data || 0})`;
+
+      const ontop = data.ontop_engine || {};
+      document.getElementById('ontKpiOntop').textContent = ontop.version || (ontop.available ? 'Available' : 'Unavailable');
+      const errCount = ontop.errors ? Object.keys(ontop.errors).length : 0;
+      document.getElementById('ontKpiOntopSub').textContent = `実行 SPARQL: ${ontop.queries_executed || 0} 本 / エラー: ${errCount} 件`;
+
+      ontRenderGraph(data.graph || { nodes: [], edges: [] });
+      ontRenderVvCards(data.vv_requirements || []);
+      ontRenderSosaTable(data.sosa_provenance_sample || []);
+    }
+
+    function ontRenderGraph(graph) {
+      const svg = document.getElementById('ontGraphSvg');
+      if (!svg) return;
+      const nodes = graph.nodes || [];
+      const edges = graph.edges || [];
+      if (!nodes.length) {
+        svg.innerHTML = '<text x="20" y="40" fill="#94a3b8" font-size="13">OML ノードがありません</text>';
+        return;
+      }
+
+      const layerCols = ['ground', 'spacecraft', 'signal', 'ml', 'epistemic', 'requirement', 'verification'];
+      const layerColors = {
+        ground: '#5c9ead',
+        spacecraft: '#7a9e7e',
+        signal: '#6fa89c',
+        ml: '#d4a039',
+        epistemic: '#e07a38',
+        requirement: '#c95d63',
+        verification: '#4ade80',
+        other: '#94a3b8'
+      };
+      const grouped = {};
+      layerCols.forEach(c => { grouped[c] = []; });
+      nodes.forEach(n => {
+        const l = grouped[n.layer] ? n.layer : 'other';
+        if (!grouped[l]) grouped[l] = [];
+        grouped[l].push(n);
+      });
+
+      const colWidth = 154;
+      const nodeW = 132;
+      const nodeH = 44;
+      const padX = 16;
+      const padY = 26;
+      const pos = {};
+      let maxRows = 1;
+
+      layerCols.forEach((col, ci) => {
+        const arr = grouped[col] || [];
+        if (arr.length > maxRows) maxRows = arr.length;
+        arr.forEach((n, ri) => {
+          const x = padX + ci * colWidth;
+          const y = padY + ri * 64;
+          pos[n.id] = { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2, node: n };
+        });
+      });
+
+      const totalW = padX * 2 + layerCols.length * colWidth;
+      const totalH = Math.max(360, padY * 2 + maxRows * 64);
+      svg.setAttribute('width', String(totalW));
+      svg.setAttribute('height', String(totalH));
+      svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+
+      const connectedIds = new Set();
+      if (ontSelectedNodeId) {
+        connectedIds.add(ontSelectedNodeId);
+        edges.forEach(e => {
+          if (e.source === ontSelectedNodeId) connectedIds.add(e.target);
+          if (e.target === ontSelectedNodeId) connectedIds.add(e.source);
+        });
+      }
+
+      let html = '<defs><marker id="ontArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker></defs>';
+
+      edges.forEach(e => {
+        const s = pos[e.source];
+        const t = pos[e.target];
+        if (!s || !t) return;
+        const active = !ontSelectedNodeId || e.source === ontSelectedNodeId || e.target === ontSelectedNodeId;
+        const stroke = active && ontSelectedNodeId ? '#5c9ead' : '#475569';
+        const opacity = active ? (ontSelectedNodeId ? '0.95' : '0.45') : '0.12';
+        const dx = (t.cx - s.cx) * 0.45;
+        const d = `M ${s.cx} ${s.cy} C ${s.cx + dx} ${s.cy}, ${t.cx - dx} ${t.cy}, ${t.cx} ${t.cy}`;
+        html += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${active && ontSelectedNodeId ? 2 : 1.2}" opacity="${opacity}" marker-end="url(#ontArrow)"/>`;
+      });
+
+      Object.keys(pos).forEach(id => {
+        const p = pos[id];
+        const n = p.node;
+        const color = layerColors[n.layer] || '#94a3b8';
+        const isSelected = id === ontSelectedNodeId;
+        const isDim = ontSelectedNodeId && !connectedIds.has(id);
+        let strokeColor = isSelected ? '#ffffff' : color;
+        if (n.vv_status === 'PASS') strokeColor = '#4ade80';
+        if (n.vv_status === 'FAIL') strokeColor = '#c95d63';
+        const label = (n.canonical_id || n.oml_name || '').slice(0, 16);
+        const sub = (n.oml_type || '').slice(0, 18);
+        html += `<g style="cursor:pointer;" opacity="${isDim ? 0.25 : 1}" onclick="ontSelectNode('${ontEscHtml(id)}')">`;
+        html += `<rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="7" fill="rgba(22,25,30,0.94)" stroke="${strokeColor}" stroke-width="${isSelected ? 2.4 : 1.4}"/>`;
+        html += `<rect x="${p.x}" y="${p.y}" width="5" height="${nodeH}" rx="2" fill="${color}"/>`;
+        html += `<text x="${p.x + 12}" y="${p.y + 18}" fill="#f8fafc" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${ontEscHtml(label)}</text>`;
+        html += `<text x="${p.x + 12}" y="${p.y + 34}" fill="#94a3b8" font-size="9.5">${ontEscHtml(sub)}</text>`;
+        html += '</g>';
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function ontSelectNode(nodeId) {
+      ontSelectedNodeId = (ontSelectedNodeId === nodeId) ? null : nodeId;
+      if (!ontCachedReport) return;
+      const graph = ontCachedReport.graph || { nodes: [], edges: [] };
+      ontRenderGraph(graph);
+      const box = document.getElementById('ontNodeInspector');
+      if (!box) return;
+      if (!ontSelectedNodeId) {
+        box.textContent = 'ノードをクリックすると OML クラス、プロパティ、ソースファイル、接続エッジの詳細を表示します。';
+        return;
+      }
+      const node = (graph.nodes || []).find(n => n.id === ontSelectedNodeId);
+      if (!node) return;
+      const outEdges = (graph.edges || []).filter(e => e.source === node.id).map(e => `${e.relation} → ${e.target}`);
+      const inEdges = (graph.edges || []).filter(e => e.target === node.id).map(e => `${e.source} → ${e.relation}`);
+      const propLines = Object.entries(node.properties || {}).map(([k, v]) => `<code>${ontEscHtml(k)}</code>=${ontEscHtml(v)}`).join(' / ');
+      box.innerHTML =
+        `<div><strong>${ontEscHtml(node.label)}</strong> <span class="mono-num" style="color:#94a3b8;">(${ontEscHtml(node.id)} : ${ontEscHtml(node.oml_type)})</span></div>` +
+        (node.description ? `<div style="margin-top:4px;">${ontEscHtml(node.description)}</div>` : '') +
+        `<div style="margin-top:4px;font-size:0.74rem;color:#94a3b8;">Source: <code>${ontEscHtml(node.source_file || '-')}</code></div>` +
+        (propLines ? `<div style="margin-top:4px;font-size:0.74rem;">Properties: ${propLines}</div>` : '') +
+        (outEdges.length ? `<div style="margin-top:4px;font-size:0.74rem;color:#5c9ead;">Out: ${ontEscHtml(outEdges.join(', '))}</div>` : '') +
+        (inEdges.length ? `<div style="margin-top:4px;font-size:0.74rem;color:#d4a039;">In: ${ontEscHtml(inEdges.join(', '))}</div>` : '');
+    }
+
+    function ontRenderVvCards(reqs) {
+      const container = document.getElementById('ontVvContainer');
+      if (!container) return;
+      if (!reqs.length) {
+        container.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;">要件定義がありません。</div>';
+        return;
+      }
+      container.innerHTML = reqs.map(r => {
+        const badgeCls = r.status === 'PASS' ? 'ont-badge-pass' : (r.status === 'FAIL' ? 'ont-badge-fail' : 'ont-badge-nodata');
+        const evidenceRows = r.evidence_rows || [];
+        let evidenceHtml = '';
+        if (evidenceRows.length > 0) {
+          const cols = Object.keys(evidenceRows[0]);
+          evidenceHtml = '<div style="overflow-x:auto;margin-top:8px;"><table class="analytics-table"><thead><tr>' +
+            cols.map(c => `<th>${ontEscHtml(c)}</th>`).join('') +
+            '</tr></thead><tbody>' +
+            evidenceRows.slice(0, 5).map(row => '<tr>' + cols.map(c => `<td class="mono-num">${ontEscHtml(row[c])}</td>`).join('') + '</tr>').join('') +
+            '</tbody></table></div>';
+        }
+        return `<div class="ont-vv-card">` +
+          `<div class="ont-vv-head"><strong>${ontEscHtml(r.requirement_id)}: ${ontEscHtml(r.label)}</strong><span class="ont-badge ${badgeCls}">${ontEscHtml(r.status)}</span></div>` +
+          `<div class="ont-vv-meta">${ontEscHtml(r.summary || r.description)}</div>` +
+          `<div class="ont-vv-meta mono-num">閾値: ${ontEscHtml(r.threshold_operator)} ${ontEscHtml(r.threshold_value)} ${ontEscHtml(r.threshold_unit)} | SPARQL: ${ontEscHtml(r.sparql_file || '-')}</div>` +
+          (r.status === 'FAIL' && r.recommended_action ? `<div class="ont-vv-action">推奨アクション: ${ontEscHtml(r.recommended_action)}</div>` : '') +
+          evidenceHtml +
+          `</div>`;
+      }).join('');
+    }
+
+    function ontRenderSosaTable(rows) {
+      const el = document.getElementById('ontSosaContainer');
+      if (!el) return;
+      if (!rows.length) {
+        el.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;">SOSA 来歴レコードがありません。</div>';
+        return;
+      }
+      el.innerHTML = '<table class="analytics-table"><thead><tr>' +
+        '<th>Pass ID</th><th>Satellite (WeatherSatellite)</th><th>Observed (UTC)</th><th>Epistemic Status</th><th>ML Config Hash</th><th>Seam L1</th><th>Config PR</th>' +
+        '</tr></thead><tbody>' +
+        rows.map(r =>
+          `<tr>` +
+          `<td class="mono-num">${ontEscHtml(r.passId)}</td>` +
+          `<td class="mono-num">${ontEscHtml(r.satId)}</td>` +
+          `<td class="mono-num">${ontEscHtml(String(r.observedAt || '').slice(0, 19))}</td>` +
+          `<td>${ontEscHtml(r.epistemicStatus)}</td>` +
+          `<td class="mono-num">${ontEscHtml(r.configHash || '-')}</td>` +
+          `<td class="mono-num">${ontEscHtml(r.seamJumpL1 || '-')}</td>` +
+          `<td class="mono-num">${ontEscHtml(r.configPr || '-')}</td>` +
+          `</tr>`
+        ).join('') +
+        '</tbody></table>';
+    }
   </script>
 </body>
 </html>
@@ -13472,6 +13895,15 @@ def fetch_analytics_report(
         return {"available": False, "error": str(e)}
 
 
+def fetch_ontology_report(
+    s3_client,
+    bucket: str,
+    key: str = "analytics/ontology_report.json",
+) -> Dict[str, Any]:
+    """Garage S3 から openCAESAR + Ontop の ontology_report.json を取得する。"""
+    return fetch_analytics_report(s3_client, bucket, key=key)
+
+
 def fetch_galactic_observations(
     s3_client,
     bucket: str,
@@ -13914,6 +14346,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/analytics/report":
             data = fetch_analytics_report(s3_client, S3_BUCKET)
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="no-cache")
+            return
+
+        if path == "/api/analytics/ontology":
+            data = fetch_ontology_report(s3_client, S3_BUCKET)
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="no-cache")
             return

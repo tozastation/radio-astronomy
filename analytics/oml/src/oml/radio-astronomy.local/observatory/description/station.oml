@@ -1,0 +1,25 @@
+@dc:title "Tokyo North Balcony Ground Station"
+@dc:creator "radio-astronomy"
+description <http://radio-astronomy.local/observatory/description/station#> as station {
+
+    uses <http://purl.org/dc/elements/1.1/> as dc
+    uses <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+    uses <http://radio-astronomy.local/observatory/vocabulary/mission#> as mission
+    extends <http://radio-astronomy.local/observatory/description/satellites#> as satellites
+
+    instance tokyo_north_balcony : mission:GroundStation [
+        base:hasCanonicalId "tokyo-north-balcony"
+        base:hasLabel "東京都 北向きベランダ地上局"
+        base:hasDescription "GPD Pocket3 + KubeEdge + RTL-SDR Blog V4 による自動衛星ダウンリンク地上局"
+        mission:hasLatitudeDeg 35.6895
+        mission:hasLongitudeDeg 139.6917
+        mission:hasElevationM 30.0
+        mission:hasClearAzStartDeg 270.0
+        mission:hasClearAzEndDeg 90.0
+        mission:hasObstructionNote "南〜南西は鉄筋コンクリート建物により遮蔽"
+        mission:observes satellites:METEOR_M2_3
+        mission:observes satellites:METEOR_M2_4
+        mission:observes satellites:FUNCUBE_1
+        mission:observes satellites:ISS
+    ]
+}

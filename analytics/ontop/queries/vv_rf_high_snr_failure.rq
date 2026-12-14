@@ -1,0 +1,21 @@
+PREFIX base:    <http://radio-astronomy.local/observatory/vocabulary/base#>
+PREFIX mission: <http://radio-astronomy.local/observatory/vocabulary/mission#>
+PREFIX obs:     <http://radio-astronomy.local/observatory/vocabulary/observation#>
+
+# REQ-RF-01 (VC-RF-01): 高SNRにもかかわらず復号失敗した非GOLDENパスを抽出
+# mission:Spacecraft に対する OWL 2 QL サブクラス推論により WeatherSatellite / CubeSat / SpaceStation を横断検索
+SELECT ?passId ?satId ?observedAt ?snrDb ?failureCause ?configPr
+WHERE {
+    ?pass a obs:ObservationPass ;
+          obs:passId ?passId ;
+          obs:observedSpacecraft ?sat ;
+          obs:observedAtUtc ?observedAt ;
+          obs:snrDb ?snrDb ;
+          obs:failureCause ?failureCause ;
+          obs:isGolden false .
+    ?sat a mission:Spacecraft ;
+         base:hasCanonicalId ?satId .
+    OPTIONAL { ?pass obs:configPrLabel ?configPr . }
+    FILTER(?failureCause = "HighSNRDecodeFailure")
+}
+ORDER BY DESC(?observedAt)

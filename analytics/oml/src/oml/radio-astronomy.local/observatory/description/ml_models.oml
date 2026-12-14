@@ -1,0 +1,57 @@
+@dc:title "ML Inpainting Models"
+@dc:creator "radio-astronomy"
+description <http://radio-astronomy.local/observatory/description/ml_models#> as ml_models {
+
+    uses <http://purl.org/dc/elements/1.1/> as dc
+    uses <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+    uses <http://radio-astronomy.local/observatory/vocabulary/mission#> as mission
+    extends <http://radio-astronomy.local/observatory/description/satellites#> as satellites
+
+    instance NB09_CoastlineGuidedSharpResSEUNet : mission:MLInpaintModel [
+        base:hasCanonicalId "46546fee33518457"
+        base:hasLabel "NB09 CoastlineGuidedSharpResSEUNet"
+        mission:hasConfigHash "46546fee33518457"
+        mission:hasModelMode "single_pass_8ch"
+        mission:hasNotebookRef "NB09"
+        mission:hasPatchSizePx 64
+        mission:hasInputChannels 8
+        mission:hasLossProfile "L1+Sobel+FFT+PatchGAN"
+        mission:targetsSignal satellites:LRPT_QPSK_72K
+        mission:supportsSpacecraft satellites:METEOR_M2_3
+        mission:supportsSpacecraft satellites:METEOR_M2_4
+        mission:producesStatus satellites:PartiallyRecovered
+        mission:producesStatus satellites:ModelEstimated
+    ]
+
+    instance NB11_PrevImageGuidedResSEUNet : mission:MLInpaintModel [
+        base:hasCanonicalId "a84ae13587fa7d7a"
+        base:hasLabel "NB11 PrevImageGuidedResSEUNet"
+        mission:hasConfigHash "a84ae13587fa7d7a"
+        mission:hasModelMode "temporal_prev_11ch"
+        mission:hasNotebookRef "NB11"
+        mission:hasPatchSizePx 64
+        mission:hasInputChannels 11
+        mission:hasLossProfile "L1+Sobel+FFT+TemporalTrust"
+        mission:targetsSignal satellites:LRPT_QPSK_72K
+        mission:supportsSpacecraft satellites:METEOR_M2_3
+        mission:supportsSpacecraft satellites:METEOR_M2_4
+        mission:producesStatus satellites:PartiallyRecovered
+        mission:producesStatus satellites:ModelEstimated
+    ]
+
+    instance NB13_PrevImageGuidedFFCUNet : mission:MLInpaintModel [
+        base:hasCanonicalId "50ee45539249c46b"
+        base:hasLabel "NB13 PrevImageGuidedFFCUNet"
+        mission:hasConfigHash "50ee45539249c46b"
+        mission:hasModelMode "temporal_prev_11ch"
+        mission:hasNotebookRef "NB13"
+        mission:hasPatchSizePx 128
+        mission:hasInputChannels 11
+        mission:hasLossProfile "L1+Sobel+FFT+NLL"
+        mission:targetsSignal satellites:LRPT_QPSK_72K
+        mission:supportsSpacecraft satellites:METEOR_M2_3
+        mission:supportsSpacecraft satellites:METEOR_M2_4
+        mission:producesStatus satellites:PartiallyRecovered
+        mission:producesStatus satellites:ModelEstimated
+    ]
+}

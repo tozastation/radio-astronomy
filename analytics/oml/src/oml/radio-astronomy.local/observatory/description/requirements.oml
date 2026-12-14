@@ -1,0 +1,99 @@
+@dc:title "Operational Requirements and V&V Cases"
+@dc:creator "radio-astronomy"
+description <http://radio-astronomy.local/observatory/description/requirements#> as requirements {
+
+    uses <http://purl.org/dc/elements/1.1/> as dc
+    uses <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+    uses <http://radio-astronomy.local/observatory/vocabulary/verification#> as verification
+    extends <http://radio-astronomy.local/observatory/description/station#> as station
+    extends <http://radio-astronomy.local/observatory/description/satellites#> as satellites
+    extends <http://radio-astronomy.local/observatory/description/ml_models#> as ml_models
+
+    // --- Verification Cases (SPARQL queries executed via Ontop on DuckDB) ---
+    instance VC_RF_DECODER : verification:VerificationCase [
+        base:hasCanonicalId "VC-RF-01"
+        base:hasLabel "High-SNR Decode Failure Check"
+        verification:hasSparqlFile "vv_rf_high_snr_failure.rq"
+        verification:hasTargetMetric "high_snr_decode_failure_count_7d"
+    ]
+
+    instance VC_ORB_TCA_DRIFT : verification:VerificationCase [
+        base:hasCanonicalId "VC-ORB-01"
+        base:hasLabel "TCA Drift p95 Check"
+        verification:hasSparqlFile "vv_tca_drift.rq"
+        verification:hasTargetMetric "p95_abs_tca_drift_sec_7d"
+    ]
+
+    instance VC_ML_SEAM_QUALITY : verification:VerificationCase [
+        base:hasCanonicalId "VC-ML-01"
+        base:hasLabel "ML Inpaint Seam L1 Check"
+        verification:hasSparqlFile "vv_ml_seam_quality.rq"
+        verification:hasTargetMetric "mean_seam_jump_l1"
+    ]
+
+    instance VC_ML_GAP_SHIFT : verification:VerificationCase [
+        base:hasCanonicalId "VC-ML-02"
+        base:hasLabel "ML Patch Size Gap Overflow Check"
+        verification:hasSparqlFile "vv_ml_gap_shift.rq"
+        verification:hasTargetMetric "large_gap_rate_pct"
+    ]
+
+    // --- Requirements ---
+    instance REQ_RF_01 : verification:Requirement [
+        base:hasCanonicalId "REQ-RF-01"
+        base:hasLabel "高SNRパスの復号安定性"
+        base:hasDescription "直近7日間で高SNR (>= 8.0 dB) にもかかわらず復号失敗したパスは 2 件未満であること"
+        verification:hasSeverity "high"
+        verification:hasThresholdValue 2.0
+        verification:hasThresholdOperator "<"
+        verification:hasThresholdUnit "passes"
+        verification:hasRecommendedAction "apps/satellite-analyzer のデコーダ設定 (ゲイン、スケルチ、サンプリング周波数オフセット等) を点検する"
+        verification:appliesTo station:tokyo_north_balcony
+        verification:appliesTo satellites:METEOR_M2_3
+        verification:appliesTo satellites:METEOR_M2_4
+        verification:appliesTo satellites:FUNCUBE_1
+        verification:appliesTo satellites:ISS
+        verification:verifiedBy VC_RF_DECODER
+    ]
+
+    instance REQ_ORB_01 : verification:Requirement [
+        base:hasCanonicalId "REQ-ORB-01"
+        base:hasLabel "軌道伝搬・時刻同期精度 (TCAドリフト)"
+        base:hasDescription "直近7日間の TCA ドリフト 95 パーセンタイルが 15.0 秒以下であること"
+        verification:hasSeverity "medium"
+        verification:hasThresholdValue 15.0
+        verification:hasThresholdOperator "<="
+        verification:hasThresholdUnit "s"
+        verification:hasRecommendedAction "satellite-tracker-rs の TLE 更新周期およびホスト時刻同期 (chrony/systemd-timesyncd) を確認する"
+        verification:appliesTo station:tokyo_north_balcony
+        verification:verifiedBy VC_ORB_TCA_DRIFT
+    ]
+
+    instance REQ_ML_01 : verification:Requirement [
+        base:hasCanonicalId "REQ-ML-01"
+        base:hasLabel "ML欠損補完の継ぎ目連続性 (Seam L1)"
+        base:hasDescription "METEOR-M2 ML 補完境界の平均継ぎ目段差 (seam_jump_l1) が 0.035 以下であること"
+        verification:hasSeverity "medium"
+        verification:hasThresholdValue 0.035
+        verification:hasThresholdOperator "<="
+        verification:hasThresholdUnit "L1"
+        verification:hasRecommendedAction "ml-astronomy 側の境界損失 (Sobel/L1) やモデル重み・ゲート設定を見直す"
+        verification:appliesTo ml_models:NB13_PrevImageGuidedFFCUNet
+        verification:appliesTo satellites:METEOR_M2_3
+        verification:appliesTo satellites:METEOR_M2_4
+        verification:verifiedBy VC_ML_SEAM_QUALITY
+    ]
+
+    instance REQ_ML_02 : verification:Requirement [
+        base:hasCanonicalId "REQ-ML-02"
+        base:hasLabel "ML欠損幅分布とパッチサイズ整合性"
+        base:hasDescription "モデルの patch_size を超過する連続欠損パスの割合が 30.0% 以下であること"
+        verification:hasSeverity "medium"
+        verification:hasThresholdValue 30.0
+        verification:hasThresholdOperator "<="
+        verification:hasThresholdUnit "%"
+        verification:hasRecommendedAction "ml-astronomy (projects/radio-ml) の次期学習でパッチサイズ拡大やバンドドロップ拡張比率の見直しを検討する"
+        verification:appliesTo ml_models:NB13_PrevImageGuidedFFCUNet
+        verification:verifiedBy VC_ML_GAP_SHIFT
+    ]
+}

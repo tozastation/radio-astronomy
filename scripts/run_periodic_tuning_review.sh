@@ -52,6 +52,10 @@ if [[ -x "$ANALYTICS_VENV/bin/python" ]] && [[ -x "$ANALYTICS_VENV/bin/dbt" ]]; 
   if PATH="$ANALYTICS_VENV/bin:$PATH" "$ANALYTICS_VENV/bin/python" "$REPO_DIR/analytics/scripts/sync_s3_to_duckdb.py" \
     && PATH="$ANALYTICS_VENV/bin:$PATH" "$ANALYTICS_VENV/bin/python" "$REPO_DIR/analytics/scripts/generate_review_context.py" --run-dbt --days "$LOOKBACK_DAYS" --publish-s3 > "$SUMMARY_FILE"; then
     echo "[info] Ontology review summary saved to $SUMMARY_FILE"
+    if [[ -f "$REPO_DIR/analytics/scripts/generate_ontology_report.py" ]]; then
+      PATH="$ANALYTICS_VENV/bin:$PATH" "$ANALYTICS_VENV/bin/python" "$REPO_DIR/analytics/scripts/generate_ontology_report.py" --publish-s3 \
+        || echo "[warn] generate_ontology_report.py failed (continuing review)"
+    fi
   else
     echo "[warn] Analytics pipeline failed; falling back to summarize_recent_observations.py"
     python3 scripts/summarize_recent_observations.py --days "$LOOKBACK_DAYS" > "$SUMMARY_FILE"

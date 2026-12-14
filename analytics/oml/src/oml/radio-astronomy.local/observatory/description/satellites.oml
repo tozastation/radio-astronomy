@@ -1,0 +1,82 @@
+@dc:title "Observed Satellites and Signal Profiles"
+@dc:creator "radio-astronomy"
+description <http://radio-astronomy.local/observatory/description/satellites#> as satellites {
+
+    uses <http://purl.org/dc/elements/1.1/> as dc
+    uses <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+    uses <http://radio-astronomy.local/observatory/vocabulary/mission#> as mission
+
+    // --- Signal Profiles ---
+    instance LRPT_QPSK_72K : mission:SignalProfile [
+        base:hasCanonicalId "LRPT_QPSK_72K"
+        base:hasLabel "LRPT QPSK 72kbps"
+        mission:hasModulation "QPSK"
+        mission:hasBitrateBps 72000
+    ]
+
+    instance BPSK_1200 : mission:SignalProfile [
+        base:hasCanonicalId "BPSK_1200"
+        base:hasLabel "BPSK 1200bps Telemetry"
+        mission:hasModulation "BPSK"
+        mission:hasBitrateBps 1200
+    ]
+
+    instance APRS_AFSK_1200 : mission:SignalProfile [
+        base:hasCanonicalId "APRS_AFSK_1200"
+        base:hasLabel "APRS AFSK 1200bps"
+        mission:hasModulation "AFSK"
+        mission:hasBitrateBps 1200
+    ]
+
+    // --- Epistemic Status Instances ---
+    instance Observed : mission:ObservedStatus [
+        base:hasCanonicalId "Observed"
+        base:hasLabel "Observed"
+        base:hasDescription "実測信号から直接復調・観測されたデータ"
+    ]
+
+    instance PartiallyRecovered : mission:PartiallyRecoveredStatus [
+        base:hasCanonicalId "PartiallyRecovered"
+        base:hasLabel "PartiallyRecovered"
+        base:hasDescription "一部バンド欠損を他バンド実測値から補完救済した領域を含むデータ"
+    ]
+
+    instance ModelEstimated : mission:ModelEstimatedStatus [
+        base:hasCanonicalId "ModelEstimated"
+        base:hasLabel "ModelEstimated"
+        base:hasDescription "全バンド欠損領域に対して ML モデルおよび過去アトラスから推定された補完データ"
+    ]
+
+    // --- Spacecraft ---
+    instance METEOR_M2_3 : mission:WeatherSatellite [
+        base:hasCanonicalId "METEOR-M2-3"
+        base:hasLabel "METEOR-M2 3"
+        mission:hasNominalFreqMhz 137.9
+        mission:hasExpectedArtifact "decoded_image"
+        mission:transmits LRPT_QPSK_72K
+    ]
+
+    instance METEOR_M2_4 : mission:WeatherSatellite [
+        base:hasCanonicalId "METEOR-M2-4"
+        base:hasLabel "METEOR-M2 4"
+        mission:hasNominalFreqMhz 137.9
+        mission:hasExpectedArtifact "decoded_image"
+        mission:transmits LRPT_QPSK_72K
+    ]
+
+    instance FUNCUBE_1 : mission:CubeSat [
+        base:hasCanonicalId "FUNCUBE-1"
+        base:hasLabel "FUNCUBE-1 (AO-73)"
+        mission:hasNominalFreqMhz 145.935
+        mission:hasExpectedArtifact "crc_packets"
+        mission:transmits BPSK_1200
+    ]
+
+    instance ISS : mission:SpaceStation [
+        base:hasCanonicalId "ISS"
+        base:hasLabel "ISS (ZARYA)"
+        mission:hasNominalFreqMhz 145.825
+        mission:hasExpectedArtifact "crc_packets"
+        mission:transmits APRS_AFSK_1200
+    ]
+}

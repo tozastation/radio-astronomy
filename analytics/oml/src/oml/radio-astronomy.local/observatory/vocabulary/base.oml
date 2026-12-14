@@ -1,0 +1,28 @@
+@dc:title "Observatory Base Vocabulary"
+@dc:creator "radio-astronomy"
+@dc:description "共通の識別子・説明プロパティを定義する基底語彙"
+vocabulary <http://radio-astronomy.local/observatory/vocabulary/base#> as base {
+
+    extends <http://purl.org/dc/elements/1.1/> as dc
+    extends <http://www.w3.org/2001/XMLSchema#> as xsd
+
+    aspect IdentifiedElement
+
+    scalar property hasCanonicalId [
+        domain IdentifiedElement
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasLabel [
+        domain IdentifiedElement
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasDescription [
+        domain IdentifiedElement
+        range xsd:string
+        functional
+    ]
+}

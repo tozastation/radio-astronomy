@@ -1,0 +1,18 @@
+PREFIX base:    <http://radio-astronomy.local/observatory/vocabulary/base#>
+PREFIX mission: <http://radio-astronomy.local/observatory/vocabulary/mission#>
+PREFIX obs:     <http://radio-astronomy.local/observatory/vocabulary/observation#>
+
+# REQ-ORB-01 (VC-ORB-01): 直近7日間の衛星別 TCA ドリフト p95 を抽出
+SELECT ?satId ?totalPasses ?tcaSamples ?p95TcaDriftSec ?effectiveQorPct
+WHERE {
+    ?summary a obs:SatelliteQoRSummary ;
+             obs:summaryForSpacecraft ?sat ;
+             obs:windowLabel "7d" ;
+             obs:totalPasses ?totalPasses ;
+             obs:tcaDriftSampleCount ?tcaSamples ;
+             obs:p95AbsTcaDriftSec ?p95TcaDriftSec .
+    ?sat a mission:Spacecraft ;
+         base:hasCanonicalId ?satId .
+    OPTIONAL { ?summary obs:effectiveQorPct ?effectiveQorPct . }
+}
+ORDER BY DESC(?p95TcaDriftSec)

@@ -1,0 +1,15 @@
+PREFIX obs: <http://radio-astronomy.local/observatory/vocabulary/observation#>
+
+# REQ-ML-02 (VC-ML-02): ML欠損補完モデル別のパッチサイズ超過欠損率・単一バンド欠落率を抽出
+SELECT ?configHash ?notebookRef ?modelName ?patchSizePx ?runCount ?largeGapRatePct ?singleBandDropoutRatePct
+WHERE {
+    ?summary a obs:InpaintQualitySummary ;
+             obs:modelConfigHash ?configHash ;
+             obs:notebookRef ?notebookRef ;
+             obs:modelName ?modelName ;
+             obs:patchSizePx ?patchSizePx ;
+             obs:runCount ?runCount ;
+             obs:largeGapRatePct ?largeGapRatePct ;
+             obs:singleBandDropoutRatePct ?singleBandDropoutRatePct .
+}
+ORDER BY DESC(?largeGapRatePct)

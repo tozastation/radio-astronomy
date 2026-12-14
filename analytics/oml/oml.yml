@@ -1,0 +1,22 @@
+# Project's properties
+project:
+  title: Radio Astronomy Balcony Observatory Ontology
+  description: openCAESAR OML model for the Tokyo North Balcony satellite ground station, ML inpainting models, and operational V&V requirements
+  group: local.radioastronomy
+  version: 0.1.0
+
+# Maven repositories
+repositories:
+  - https://repo.maven.apache.org/maven2
+
+# Maven dependencies
+dependencies:
+  - io.opencaesar.ontologies:core-vocabularies:5.+
+
+# Project's datasets
+datasets:
+  observatory:
+    label: Balcony Observatory Dataset
+    description: Ground station, spacecraft, RF signal profiles, ML inpaint models, and V&V requirements
+    iri: http://radio-astronomy.local/observatory/description/bundle
+    sources: [ 'src/oml' ]

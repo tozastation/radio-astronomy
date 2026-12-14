@@ -1,0 +1,11 @@
+@dc:title "Observatory Vocabulary Bundle"
+@dc:creator "radio-astronomy"
+@dc:description "ベランダ電波観測所の全語彙を統合・閉包する Vocabulary Bundle"
+vocabulary bundle <http://radio-astronomy.local/observatory/vocabulary/bundle#> as observatory-vocabulary-bundle {
+
+    includes <http://purl.org/dc/elements/1.1/> as dc
+    includes <http://www.w3.org/2001/XMLSchema#> as xsd
+    includes <http://radio-astronomy.local/observatory/vocabulary/base#>
+    includes <http://radio-astronomy.local/observatory/vocabulary/mission#>
+    includes <http://radio-astronomy.local/observatory/vocabulary/verification#>
+}

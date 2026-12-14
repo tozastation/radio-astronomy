@@ -1,0 +1,109 @@
+@prefix rdf:          <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:         <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:          <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:          <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa:         <http://www.w3.org/ns/sosa/> .
+@prefix prov:         <http://www.w3.org/ns/prov#> .
+@prefix base:         <http://radio-astronomy.local/observatory/vocabulary/base#> .
+@prefix mission:      <http://radio-astronomy.local/observatory/vocabulary/mission#> .
+@prefix verification: <http://radio-astronomy.local/observatory/vocabulary/verification#> .
+@prefix obs:          <http://radio-astronomy.local/observatory/vocabulary/observation#> .
+
+<http://radio-astronomy.local/observatory/vkg> a owl:Ontology ;
+    rdfs:label "Balcony Observatory OWL 2 QL Virtual Knowledge Graph Ontology"@en ;
+    rdfs:comment "openCAESAR OML 語彙と W3C SOSA/PROV-O を接続した Ontop (OWL 2 QL) 用オントロジー"@ja .
+
+### --- Class Hierarchy (aligned with openCAESAR OML + W3C SOSA/PROV-O) ---
+
+base:IdentifiedElement a owl:Class .
+
+mission:GroundStation a owl:Class ;
+    rdfs:subClassOf base:IdentifiedElement, sosa:Sensor .
+
+mission:Spacecraft a owl:Class ;
+    rdfs:subClassOf base:IdentifiedElement, sosa:FeatureOfInterest .
+
+mission:WeatherSatellite a owl:Class ;
+    rdfs:subClassOf mission:Spacecraft .
+
+mission:CubeSat a owl:Class ;
+    rdfs:subClassOf mission:Spacecraft .
+
+mission:SpaceStation a owl:Class ;
+    rdfs:subClassOf mission:Spacecraft .
+
+mission:SignalProfile a owl:Class ;
+    rdfs:subClassOf base:IdentifiedElement .
+
+mission:MLInpaintModel a owl:Class ;
+    rdfs:subClassOf base:IdentifiedElement, prov:SoftwareAgent .
+
+mission:EpistemicStatus a owl:Class ;
+    rdfs:subClassOf base:IdentifiedElement .
+
+obs:ObservationPass a owl:Class ;
+    rdfs:subClassOf sosa:Observation, prov:Activity .
+
+obs:InpaintRun a owl:Class ;
+    rdfs:subClassOf prov:Activity .
+
+obs:SatelliteQoRSummary a owl:Class .
+
+obs:InpaintQualitySummary a owl:Class .
+
+### --- Object Properties ---
+
+obs:observedSpacecraft a owl:ObjectProperty ;
+    rdfs:subPropertyOf sosa:hasFeatureOfInterest ;
+    rdfs:domain obs:ObservationPass ;
+    rdfs:range mission:Spacecraft .
+
+obs:usesInpaintModel a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasAssociatedWith ;
+    rdfs:domain obs:InpaintRun ;
+    rdfs:range mission:MLInpaintModel .
+
+obs:inpaintedPass a owl:ObjectProperty ;
+    rdfs:domain obs:InpaintRun ;
+    rdfs:range obs:ObservationPass .
+
+obs:summaryForSpacecraft a owl:ObjectProperty ;
+    rdfs:domain obs:SatelliteQoRSummary ;
+    rdfs:range mission:Spacecraft .
+
+obs:summaryForModel a owl:ObjectProperty ;
+    rdfs:domain obs:InpaintQualitySummary ;
+    rdfs:range mission:MLInpaintModel .
+
+### --- Data Properties ---
+
+base:hasCanonicalId a owl:DatatypeProperty ; rdfs:range xsd:string .
+base:hasLabel a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+obs:passId a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:observedAtUtc a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:outcome a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:snrDb a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:decimal .
+obs:tcaDriftSec a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:decimal .
+obs:failureCause a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:epistemicStatus a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:configPrLabel a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:inpaintConfigHash a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:string .
+obs:inpaintSeamJumpL1 a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:decimal .
+obs:isGolden a owl:DatatypeProperty ; rdfs:domain obs:ObservationPass ; rdfs:range xsd:boolean .
+
+obs:windowLabel a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:string .
+obs:totalPasses a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:integer .
+obs:effectiveQorPct a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:decimal .
+obs:meanSnrDb a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:decimal .
+obs:tcaDriftSampleCount a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:integer .
+obs:p95AbsTcaDriftSec a owl:DatatypeProperty ; rdfs:domain obs:SatelliteQoRSummary ; rdfs:range xsd:decimal .
+
+obs:modelConfigHash a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:string .
+obs:modelName a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:string .
+obs:notebookRef a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:string .
+obs:patchSizePx a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:integer .
+obs:runCount a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:integer .
+obs:meanSeamJumpL1 a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:decimal .
+obs:largeGapRatePct a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:decimal .
+obs:singleBandDropoutRatePct a owl:DatatypeProperty ; rdfs:domain obs:InpaintQualitySummary ; rdfs:range xsd:decimal .

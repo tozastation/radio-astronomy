@@ -1,0 +1,13 @@
+@dc:title "Observatory Description Bundle"
+@dc:creator "radio-astronomy"
+@dc:description "ベランダ電波観測所の全記述モデルを統合し推論対象とする Description Bundle"
+description bundle <http://radio-astronomy.local/observatory/description/bundle#> as observatory-description-bundle {
+
+    uses <http://purl.org/dc/elements/1.1/> as dc
+    uses <http://radio-astronomy.local/observatory/vocabulary/bundle#>
+
+    includes <http://radio-astronomy.local/observatory/description/satellites#>
+    includes <http://radio-astronomy.local/observatory/description/station#>
+    includes <http://radio-astronomy.local/observatory/description/ml_models#>
+    includes <http://radio-astronomy.local/observatory/description/requirements#>
+}

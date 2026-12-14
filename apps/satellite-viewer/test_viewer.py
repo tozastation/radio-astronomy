@@ -21,6 +21,7 @@ from app import (
     generate_s3_backup_stream,
     get_s3_backup_stats,
     fetch_analytics_report,
+    fetch_ontology_report,
     fetch_meteor_observations,
     fetch_meteor_event_detail,
 )
@@ -1296,6 +1297,39 @@ class TestPerformanceOptimizations(unittest.TestCase):
 
         mock_s3.get_object.side_effect = RuntimeError("NoSuchKey")
         res_err = fetch_analytics_report(mock_s3, "test-bucket")
+        self.assertFalse(res_err["available"])
+        self.assertIn("NoSuchKey", res_err["error"])
+
+    def test_ontology_tab_and_fetch_report(self):
+        for token in (
+            'id="wsTabOntology"',
+            'id="wsOntology"',
+            "07 / オントロジー",
+            "ontLoadReport",
+            "ontGraphSvg",
+            "ontNodeInspector",
+            "ontVvContainer",
+            "ontSosaContainer",
+            "/api/analytics/ontology",
+        ):
+            self.assertIn(token, HTML_TEMPLATE)
+
+        mock_s3 = MagicMock()
+        sample_payload = {
+            "schema_version": 1,
+            "oml_reasoning": {"status": "CONSISTENT", "satisfiable_count": 22},
+            "vv_summary": {"total": 4, "pass": 3, "fail": 1, "no_data": 0},
+        }
+        mock_s3.get_object.return_value = {
+            "Body": io.BytesIO(json.dumps(sample_payload).encode("utf-8"))
+        }
+        res_ok = fetch_ontology_report(mock_s3, "test-bucket")
+        self.assertTrue(res_ok["available"])
+        self.assertEqual(res_ok["oml_reasoning"]["status"], "CONSISTENT")
+        mock_s3.get_object.assert_called_with(Bucket="test-bucket", Key="analytics/ontology_report.json")
+
+        mock_s3.get_object.side_effect = RuntimeError("NoSuchKey")
+        res_err = fetch_ontology_report(mock_s3, "test-bucket")
         self.assertFalse(res_err["available"])
         self.assertIn("NoSuchKey", res_err["error"])
 

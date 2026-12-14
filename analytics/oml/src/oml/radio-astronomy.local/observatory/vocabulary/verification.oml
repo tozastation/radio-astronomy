@@ -1,0 +1,69 @@
+@dc:title "Observatory Verification Vocabulary"
+@dc:creator "radio-astronomy"
+@dc:description "運用要件 (Requirement) と検証ケース (VerificationCase) を定義する V&V 語彙"
+vocabulary <http://radio-astronomy.local/observatory/vocabulary/verification#> as verification {
+
+    extends <http://purl.org/dc/elements/1.1/> as dc
+    extends <http://www.w3.org/2001/XMLSchema#> as xsd
+    extends <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+
+    concept Requirement < base:IdentifiedElement
+
+    scalar property hasSeverity [
+        domain Requirement
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasThresholdValue [
+        domain Requirement
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasThresholdOperator [
+        domain Requirement
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasThresholdUnit [
+        domain Requirement
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasRecommendedAction [
+        domain Requirement
+        range xsd:string
+        functional
+    ]
+
+    concept VerificationCase < base:IdentifiedElement
+
+    scalar property hasSparqlFile [
+        domain VerificationCase
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasTargetMetric [
+        domain VerificationCase
+        range xsd:string
+        functional
+    ]
+
+    relation entity AppliesTo [
+        from Requirement
+        to base:IdentifiedElement
+        forward appliesTo
+        reverse constrainedBy
+    ]
+
+    relation entity VerifiedBy [
+        from Requirement
+        to VerificationCase
+        forward verifiedBy
+        reverse verifies
+    ]
+}

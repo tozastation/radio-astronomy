@@ -1,0 +1,96 @@
+[PrefixDeclaration]
+rdf:          http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs:         http://www.w3.org/2000/01/rdf-schema#
+xsd:          http://www.w3.org/2001/XMLSchema#
+base:         http://radio-astronomy.local/observatory/vocabulary/base#
+mission:      http://radio-astronomy.local/observatory/vocabulary/mission#
+obs:          http://radio-astronomy.local/observatory/vocabulary/observation#
+sat:          http://radio-astronomy.local/observatory/instance/spacecraft/
+pass:         http://radio-astronomy.local/observatory/instance/pass/
+qor:          http://radio-astronomy.local/observatory/instance/qor/
+mlmodel:      http://radio-astronomy.local/observatory/instance/mlmodel/
+mlqual:       http://radio-astronomy.local/observatory/instance/mlquality/
+
+[MappingDeclaration] @collection [[
+mappingId   weather-satellites
+target      sat:{canonical_sat_id} a mission:WeatherSatellite ; base:hasCanonicalId {canonical_sat_id}^^xsd:string .
+source      SELECT canonical_id AS canonical_sat_id FROM dim_satellites WHERE satellite_type = 'WeatherSatellite'
+
+mappingId   cubesats
+target      sat:{canonical_sat_id} a mission:CubeSat ; base:hasCanonicalId {canonical_sat_id}^^xsd:string .
+source      SELECT canonical_id AS canonical_sat_id FROM dim_satellites WHERE satellite_type = 'CubeSat'
+
+mappingId   space-stations
+target      sat:{canonical_sat_id} a mission:SpaceStation ; base:hasCanonicalId {canonical_sat_id}^^xsd:string .
+source      SELECT canonical_id AS canonical_sat_id FROM dim_satellites WHERE satellite_type = 'SpaceStation'
+
+mappingId   observation-passes
+target      pass:{pass_id} a obs:ObservationPass ;
+                obs:passId {pass_id}^^xsd:string ;
+                obs:observedSpacecraft sat:{canonical_sat_id} ;
+                obs:observedAtUtc {observed_at_str}^^xsd:string ;
+                obs:outcome {outcome}^^xsd:string ;
+                obs:snrDb {snr_db}^^xsd:decimal ;
+                obs:tcaDriftSec {actual_tca_drift_seconds}^^xsd:decimal ;
+                obs:failureCause {failure_cause}^^xsd:string ;
+                obs:epistemicStatus {epistemic_status}^^xsd:string ;
+                obs:configPrLabel {config_pr_label}^^xsd:string ;
+                obs:inpaintConfigHash {inpaint_config_hash}^^xsd:string ;
+                obs:inpaintSeamJumpL1 {inpaint_seam_jump_l1}^^xsd:decimal ;
+                obs:isGolden {is_golden}^^xsd:boolean .
+source      SELECT
+                pass_id,
+                canonical_sat_id,
+                CAST(observed_at_utc AS VARCHAR) AS observed_at_str,
+                outcome,
+                snr_db,
+                actual_tca_drift_seconds,
+                failure_cause,
+                epistemic_status,
+                config_pr_label,
+                inpaint_config_hash,
+                inpaint_seam_jump_l1,
+                is_golden
+            FROM ont_pass_diagnosis
+
+mappingId   satellite-qor-summaries
+target      qor:{window_label}/{canonical_sat_id} a obs:SatelliteQoRSummary ;
+                obs:summaryForSpacecraft sat:{canonical_sat_id} ;
+                obs:windowLabel {window_label}^^xsd:string ;
+                obs:totalPasses {total_passes}^^xsd:integer ;
+                obs:effectiveQorPct {effective_qor_pct}^^xsd:decimal ;
+                obs:meanSnrDb {mean_snr_db}^^xsd:decimal ;
+                obs:tcaDriftSampleCount {tca_drift_sample_count}^^xsd:integer ;
+                obs:p95AbsTcaDriftSec {p95_abs_tca_drift_sec}^^xsd:decimal .
+source      SELECT
+                window_label,
+                canonical_sat_id,
+                total_passes,
+                effective_qor_pct,
+                mean_snr_db,
+                tca_drift_sample_count,
+                p95_abs_tca_drift_sec
+            FROM sem_satellite_qor
+
+mappingId   inpaint-quality-summaries
+target      mlqual:{config_hash} a obs:InpaintQualitySummary ;
+                obs:summaryForModel mlmodel:{config_hash} ;
+                obs:modelConfigHash {config_hash}^^xsd:string ;
+                obs:modelName {model_name}^^xsd:string ;
+                obs:notebookRef {notebook_ref}^^xsd:string ;
+                obs:patchSizePx {patch_size}^^xsd:integer ;
+                obs:runCount {run_count}^^xsd:integer ;
+                obs:meanSeamJumpL1 {mean_seam_jump_l1}^^xsd:decimal ;
+                obs:largeGapRatePct {large_gap_rate_pct}^^xsd:decimal ;
+                obs:singleBandDropoutRatePct {single_band_dropout_rate_pct}^^xsd:decimal .
+source      SELECT
+                config_hash,
+                model_name,
+                notebook_ref,
+                patch_size,
+                run_count,
+                mean_seam_jump_l1,
+                large_gap_rate_pct,
+                single_band_dropout_rate_pct
+            FROM sem_inpaint_quality
+]]

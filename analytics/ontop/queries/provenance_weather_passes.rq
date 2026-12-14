@@ -1,0 +1,23 @@
+PREFIX sosa:    <http://www.w3.org/ns/sosa/>
+PREFIX base:    <http://radio-astronomy.local/observatory/vocabulary/base#>
+PREFIX mission: <http://radio-astronomy.local/observatory/vocabulary/mission#>
+PREFIX obs:     <http://radio-astronomy.local/observatory/vocabulary/observation#>
+
+# SOSA 標準語彙 (sosa:Observation / sosa:hasFeatureOfInterest) 経由での WeatherSatellite 来歴検索
+# Ontop の OWL 2 QL 推論により obs:ObservationPass → sosa:Observation, obs:observedSpacecraft → sosa:hasFeatureOfInterest が自動展開される
+SELECT ?passId ?satId ?observedAt ?epistemicStatus ?configHash ?seamJumpL1 ?configPr
+WHERE {
+    ?pass a sosa:Observation ;
+          sosa:hasFeatureOfInterest ?sat ;
+          obs:passId ?passId ;
+          obs:observedAtUtc ?observedAt ;
+          obs:epistemicStatus ?epistemicStatus ;
+          obs:isGolden false .
+    ?sat a mission:WeatherSatellite ;
+         base:hasCanonicalId ?satId .
+    OPTIONAL { ?pass obs:inpaintConfigHash ?configHash . }
+    OPTIONAL { ?pass obs:inpaintSeamJumpL1 ?seamJumpL1 . }
+    OPTIONAL { ?pass obs:configPrLabel ?configPr . }
+}
+ORDER BY DESC(?observedAt)
+LIMIT 20

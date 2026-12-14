@@ -1,0 +1,163 @@
+@dc:title "Observatory Mission Vocabulary"
+@dc:creator "radio-astronomy"
+@dc:description "地上局・衛星・信号プロファイル・ML補完モデル・認識論的ステータスを定義する語彙"
+vocabulary <http://radio-astronomy.local/observatory/vocabulary/mission#> as mission {
+
+    extends <http://purl.org/dc/elements/1.1/> as dc
+    extends <http://www.w3.org/2001/XMLSchema#> as xsd
+    extends <http://radio-astronomy.local/observatory/vocabulary/base#> as base
+
+    // --- Ground Station ---
+    concept GroundStation < base:IdentifiedElement
+
+    scalar property hasLatitudeDeg [
+        domain GroundStation
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasLongitudeDeg [
+        domain GroundStation
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasElevationM [
+        domain GroundStation
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasClearAzStartDeg [
+        domain GroundStation
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasClearAzEndDeg [
+        domain GroundStation
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasObstructionNote [
+        domain GroundStation
+        range xsd:string
+        functional
+    ]
+
+    // --- Spacecraft hierarchy ---
+    concept Spacecraft < base:IdentifiedElement
+
+    concept WeatherSatellite < Spacecraft
+    concept CubeSat < Spacecraft
+    concept SpaceStation < Spacecraft
+
+    scalar property hasNominalFreqMhz [
+        domain Spacecraft
+        range xsd:decimal
+        functional
+    ]
+
+    scalar property hasExpectedArtifact [
+        domain Spacecraft
+        range xsd:string
+        functional
+    ]
+
+    // --- RF Signal Profile ---
+    concept SignalProfile < base:IdentifiedElement
+
+    scalar property hasModulation [
+        domain SignalProfile
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasBitrateBps [
+        domain SignalProfile
+        range xsd:integer
+        functional
+    ]
+
+    // --- ML Inpainting Model (ml-astronomy integration) ---
+    concept MLInpaintModel < base:IdentifiedElement
+
+    scalar property hasConfigHash [
+        domain MLInpaintModel
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasModelMode [
+        domain MLInpaintModel
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasNotebookRef [
+        domain MLInpaintModel
+        range xsd:string
+        functional
+    ]
+
+    scalar property hasPatchSizePx [
+        domain MLInpaintModel
+        range xsd:integer
+        functional
+    ]
+
+    scalar property hasInputChannels [
+        domain MLInpaintModel
+        range xsd:integer
+        functional
+    ]
+
+    scalar property hasLossProfile [
+        domain MLInpaintModel
+        range xsd:string
+        functional
+    ]
+
+    // --- Epistemic Status (Provenance / Scientific trust tier) ---
+    concept EpistemicStatus < base:IdentifiedElement
+
+    concept ObservedStatus < EpistemicStatus
+    concept PartiallyRecoveredStatus < EpistemicStatus
+    concept ModelEstimatedStatus < EpistemicStatus
+
+    // --- Relations ---
+    relation entity Observes [
+        from GroundStation
+        to Spacecraft
+        forward observes
+        reverse observedBy
+    ]
+
+    relation entity Transmits [
+        from Spacecraft
+        to SignalProfile
+        forward transmits
+        reverse transmittedBy
+    ]
+
+    relation entity TargetsSignal [
+        from MLInpaintModel
+        to SignalProfile
+        forward targetsSignal
+        reverse targetedByModel
+    ]
+
+    relation entity SupportsWeatherSatellite [
+        from MLInpaintModel
+        to WeatherSatellite
+        forward supportsSpacecraft
+        reverse supportedByModel
+    ]
+
+    relation entity ProducesEpistemicStatus [
+        from MLInpaintModel
+        to EpistemicStatus
+        forward producesStatus
+    ]
+}
