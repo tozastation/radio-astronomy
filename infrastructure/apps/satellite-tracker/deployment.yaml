@@ -62,7 +62,7 @@ spec:
               value: "45.0"
             # 観測モード切替 ("satellite" で通常衛星+21cm / "meteor_only" で24時間53MHz流星HRO監視)
             - name: OBSERVATION_MODE
-              value: "meteor_only"
+              value: "satellite"
             - name: METEOR_CENTER_FREQ_HZ
               value: "53350000"
             - name: METEOR_SAMPLE_RATE
