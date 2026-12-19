@@ -1357,6 +1357,9 @@ class TestPerformanceOptimizations(unittest.TestCase):
             "meteorSequenceSection",
             "meteorBackgroundCards",
             "meteorSequenceSvg",
+            "meteorGeometrySvg",
+            "meteorEchoTypesSvg",
+            "meteorPhysicsSvg",
             "meteorTriviaSection",
             "meteorUpdateGlobalInsight",
             "meteorUpdateEventInsight",
@@ -1365,8 +1368,18 @@ class TestPerformanceOptimizations(unittest.TestCase):
             "meteorGifExportBtn",
             "meteorGenerateDigestGif",
             "meteorSelectTopForGif",
+            "meteorSelectAllForGif",
             "meteorClearGifSelection",
             "meteorToggleGifSelect",
+            "meteorDateSelect",
+            "meteorStartHourSelect",
+            "meteorEndHourSelect",
+            "meteorRecommendedBar",
+            "meteorApplyRecommendedSet",
+            "meteorGifQualitySelect",
+            "meteorResolveGifProfile",
+            "meteorCancelDigestGif",
+            "METEOR_GIF_MAX_EVENTS",
             "/api/meteor-observations",
             "/api/meteor-event",
             "/api/meteor-audio",
@@ -1430,6 +1443,73 @@ class TestPerformanceOptimizations(unittest.TestCase):
         self.assertIsNotNone(detail)
         self.assertIn("waterfall", detail)
         self.assertIsNone(fetch_meteor_event_detail(mock_s3, "test-bucket", "../etc/passwd"))
+
+    def test_meteor_date_hour_filter_and_recommended_sets(self):
+        mock_s3 = MagicMock()
+        # 2026-12-14 14:xx UTC = 2026-12-14 23:xx JST (3件)
+        # 2026-12-14 17:xx UTC = 2026-12-15 02:xx JST (2件)
+        # 2026-12-18 03:xx UTC = 2026-12-18 12:xx JST (1件)
+        keys = [
+            ("meteor/2026-12-14/events/meteor_otsu_20261214_140500_000.json", "2026-12-14T14:05:00Z", datetime(2026, 12, 14, 14, 5, 1, tzinfo=timezone.utc)),
+            ("meteor/2026-12-14/events/meteor_otsu_20261214_141500_000.json", "2026-12-14T14:15:00Z", datetime(2026, 12, 14, 14, 15, 1, tzinfo=timezone.utc)),
+            ("meteor/2026-12-14/events/meteor_otsu_20261214_142500_000.json", "2026-12-14T14:25:00Z", datetime(2026, 12, 14, 14, 25, 1, tzinfo=timezone.utc)),
+            ("meteor/2026-12-14/events/meteor_otsu_20261214_170500_000.json", "2026-12-14T17:05:00Z", datetime(2026, 12, 14, 17, 5, 1, tzinfo=timezone.utc)),
+            ("meteor/2026-12-14/events/meteor_otsu_20261214_172000_000.json", "2026-12-14T17:20:00Z", datetime(2026, 12, 14, 17, 20, 1, tzinfo=timezone.utc)),
+            ("meteor/2026-12-18/events/meteor_otsu_20261218_031000_000.json", "2026-12-18T03:10:00Z", datetime(2026, 12, 18, 3, 10, 1, tzinfo=timezone.utc)),
+        ]
+        mock_s3.list_objects_v2.return_value = {
+            "IsTruncated": False,
+            "Contents": [{"Key": k, "LastModified": lm} for k, _, lm in keys],
+        }
+        payloads = {
+            k: {
+                "event_id": k.split("/")[-1].replace(".json", ""),
+                "detected_at_utc": iso,
+                "station_id": "otsu",
+                "station_name": "大津 (滋賀)",
+                "callsign": "JE3AKE",
+                "nominal_freq_hz": 53372000.0,
+                "echo_class": "LONG_OVERDENSE",
+                "duration_sec": 1.2,
+                "max_snr_db": 18.0,
+                "max_excess_snr_db": 9.0,
+                "peak_offset_hz": -10.0,
+                "doppler_span_hz": 20.0,
+                "doppler_drift_hz_per_sec": -5.0,
+            }
+            for k, iso, _ in keys
+        }
+        mock_s3.get_object.side_effect = lambda Bucket, Key: {
+            "Body": io.BytesIO(json.dumps(payloads[Key]).encode("utf-8"))
+        }
+
+        obs_all = fetch_meteor_observations(mock_s3, "test-bucket")
+        self.assertEqual(
+            obs_all["available_dates"],
+            [
+                {"date_jst": "2026-12-18", "count": 1},
+                {"date_jst": "2026-12-15", "count": 2},
+                {"date_jst": "2026-12-14", "count": 3},
+            ],
+        )
+        self.assertGreaterEqual(len(obs_all["recommended_sets"]), 3)
+        top_rec = obs_all["recommended_sets"][0]
+        self.assertEqual(top_rec["date_jst"], "2026-12-14")
+        self.assertEqual(top_rec["start_hour"], 23)
+        self.assertEqual(top_rec["end_hour"], 24)
+        self.assertEqual(top_rec["event_count"], 3)
+        self.assertEqual(top_rec["tag"], "最多ピーク")
+
+        obs_filtered = fetch_meteor_observations(
+            mock_s3,
+            "test-bucket",
+            date_jst="2026-12-15",
+            start_hour=2,
+            end_hour=3,
+        )
+        self.assertEqual(obs_filtered["counts"]["total"], 2)
+        self.assertEqual(obs_filtered["applied_filter"]["matched_total"], 2)
+        self.assertFalse(obs_filtered["applied_filter"]["truncated"])
 
     def test_mobile_oppo_find_x9_responsive_guards(self):
         # OPPO Find X9 (360-418px CSS viewport) で 01-06 全ワークスペースが横はみ出し・右端切れしないための CSS ガード

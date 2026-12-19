@@ -3723,6 +3723,64 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       width: 0%;
       background: var(--accent);
     }
+    .meteor-gif-quality-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .meteor-time-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meteor-time-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meteor-time-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .meteor-rec-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .meteor-rec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-inset);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease-instrument), background-color 150ms var(--ease-instrument);
+    }
+    .meteor-rec-chip:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+    .meteor-rec-chip.active {
+      border-color: var(--accent);
+      background: rgba(224, 122, 56, 0.16);
+    }
+    .meteor-rec-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
     .meteor-badge {
       display: inline-flex;
       align-items: center;
@@ -3984,6 +4042,41 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
+    .meteor-visual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .meteor-visual-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .meteor-visual-title {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meteor-visual-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .meteor-visual-caption {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-top: 8px;
+    }
     .meteor-trivia-card {
       background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
@@ -4015,6 +4108,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     @media (max-width: 960px) {
       .meteor-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .meteor-stage-grid, .meteor-grid-2, .meteor-detail-charts-grid, .meteor-event-insight, .meteor-trivia-grid, .meteor-station-guide, .meteor-bg-grid { grid-template-columns: minmax(0, 1fr); }
+      .meteor-visual-grid { grid-template-columns: minmax(0, 1fr); }
       .meteor-card-header { flex-wrap: wrap; }
     }
     @media (max-width: 640px) {
@@ -4854,6 +4948,42 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
         </div>
 
+        <div class="meteor-time-bar">
+          <div class="meteor-time-controls">
+            <span class="meteor-time-label mono-num">日付・時間帯 (JST)</span>
+            <select id="meteorDateSelect" class="meteor-select mono-num" onchange="meteorApplyTimeFilter()">
+              <option value="">最新120件 (自動)</option>
+            </select>
+            <select id="meteorStartHourSelect" class="meteor-select mono-num" onchange="meteorApplyTimeFilter()">
+              <option value="">開始: 全時間</option>
+              <option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option>
+              <option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option>
+              <option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option>
+              <option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option>
+              <option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option>
+              <option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option>
+            </select>
+            <span class="meteor-time-label mono-num">〜</span>
+            <select id="meteorEndHourSelect" class="meteor-select mono-num" onchange="meteorApplyTimeFilter()">
+              <option value="">終了: 全時間</option>
+              <option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option>
+              <option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option>
+              <option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option>
+              <option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option>
+              <option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option>
+              <option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option><option value="24">24:00</option>
+            </select>
+            <button type="button" class="meteor-gif-mini-btn mono-num" onclick="meteorResetTimeFilter()">最新に戻す</button>
+            <span id="meteorFilterSummary" class="mono-num" style="font-size:0.72rem; color:var(--text-muted); margin-left:auto;"></span>
+          </div>
+          <div class="meteor-rec-row">
+            <span class="meteor-time-label mono-num" style="color:var(--accent);">おすすめセット:</span>
+            <div id="meteorRecommendedBar" class="meteor-rec-row">
+              <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">集計中...</span>
+            </div>
+          </div>
+        </div>
+
         <div class="meteor-workbench-grid">
           <!-- Left: Detected Events (single-viewport scrollable timeline) -->
           <div class="meteor-card meteor-event-sidebar">
@@ -4876,13 +5006,26 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </div>
             <div class="meteor-gif-footer">
               <div class="meteor-gif-actions">
-                <div style="display:flex; gap:4px;">
-                  <button type="button" class="meteor-gif-mini-btn mono-num" onclick="meteorSelectTopForGif(5)">最新5件</button>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                  <button type="button" class="meteor-gif-mini-btn mono-num" onclick="meteorSelectTopForGif(10)">最新10件</button>
+                  <button type="button" class="meteor-gif-mini-btn mono-num" onclick="meteorSelectAllForGif()">時間帯全選択</button>
                   <button type="button" class="meteor-gif-mini-btn mono-num" onclick="meteorClearGifSelection()">解除</button>
                 </div>
                 <span id="meteorGifCountMeta" class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">未選択 (最新5件で出力)</span>
               </div>
-              <button type="button" id="meteorGifExportBtn" class="meteor-gif-export-btn mono-num" onclick="meteorGenerateDigestGif()">まとめ GIF を生成して保存</button>
+              <div class="meteor-gif-quality-row">
+                <span class="mono-num" style="font-size:0.71rem; color:var(--text-muted);">画質・長さ</span>
+                <select id="meteorGifQualitySelect" class="meteor-select mono-num" style="font-size:0.71rem; padding:2px 6px;" onchange="meteorUpdateGifSelectionMeta()">
+                  <option value="auto">自動調整 (件数に最適化)</option>
+                  <option value="high">標準高画質 (800×450 · 18f)</option>
+                  <option value="compact">ロング軽量 (640×360 · 9f)</option>
+                  <option value="fast">超ロング高速 (520×292 · 6f)</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="meteorGifExportBtn" class="meteor-gif-export-btn mono-num" onclick="meteorGenerateDigestGif()">まとめ GIF を生成して保存</button>
+                <button type="button" id="meteorGifCancelBtn" class="meteor-gif-mini-btn mono-num" style="height:32px; display:none;" onclick="meteorCancelDigestGif()">中止</button>
+              </div>
               <div id="meteorGifProgressBox" class="meteor-gif-progress">
                 <div class="meteor-gif-bar-bg"><div id="meteorGifProgressFill" class="meteor-gif-bar-fill"></div></div>
                 <div id="meteorGifProgressText" class="mono-num" style="font-size:0.72rem; color:var(--text-secondary);"></div>
@@ -5031,25 +5174,90 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <section id="meteorSequenceSection" class="meteor-trivia-section" aria-label="流星電波観測の仕組みと検出シーケンス">
           <div class="meteor-card-header">
             <span class="meteor-card-title">流星電波観測の背景 ＆ 検出シーケンス</span>
-            <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">バイスタティック・レーダー方式 · 基準周波数 53 MHz 帯 CW 前方散乱</span>
+            <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">バイスタティック・レーダー方式 · 53 MHz 帯 CW 前方散乱</span>
           </div>
           <div id="meteorBackgroundCards" class="meteor-bg-grid">
             <div class="meteor-bg-card">
               <span class="meteor-bg-label mono-num">BACKGROUND 01 // BISTATIC RADAR</span>
               <div class="meteor-bg-title">なぜ受信機だけで広域レーダーになるのか</div>
-              <div class="meteor-bg-text">遠方のボランティア地上局（大津・豊川など）が「周波数がブレない基準の懐中電灯」として 53 MHz の連続波を 24 時間上空へ照らし続けています。送信を遠方に委ね、自宅は受信専用（RTL-SDR）に徹するバイスタティック方式により、免許不要で関東〜関西にまたがる流星レーダーを実現しています。</div>
+              <div class="meteor-bg-text">遠方の観測用ビーコン局（大津・豊川など）が、周波数の安定した無変調の連続波（CW）を 53 MHz 帯で 24 時間上空へ送信しています。送信を遠方に任せ、自宅は受信専用（RTL-SDR）に徹する「バイスタティック方式」を採ることで、送信免許なしで関東〜関西の上空 100 km に広がる流星反射面を監視できます。</div>
             </div>
             <div class="meteor-bg-card">
               <span class="meteor-bg-label mono-num">BACKGROUND 02 // REFERENCE DELTA</span>
-              <div class="meteor-bg-title">基準電波との「差」で突入・規模・風が分かる</div>
-              <div class="meteor-bg-text">送信局は決まった周波数を一定の強さで出し続けているため、普段無音の周波数に「届いた」＝突入の証拠、「強さと長さ」＝流星の大きさ（電子密度）、「基準からの周波数ズレ・揺れ」＝突入速度や高度 100 km の超高層風（ドップラー効果）をそのまま逆算できます。</div>
+              <div class="meteor-bg-title">基準電波との「差」から突入・規模・風を読み解く</div>
+              <div class="meteor-bg-text">送信局は決まった周波数と出力を保ち続けるため、受信側では普段の無音状態との違いがそのまま物理量になります。信号が突然現れれば流星突入の証拠となり、受信強度と持続時間からは電離柱の電子密度（流星の規模）が分かります。さらに基準周波数からのズレや揺れ（ドップラー偏移）を追えば、突入速度や高度 100 km の超高層風の動きも推定できます。</div>
             </div>
             <div class="meteor-bg-card">
               <span class="meteor-bg-label mono-num">BACKGROUND 03 // 4-STATION WIDEBAND</span>
               <div class="meteor-bg-title">なぜ 4 局を同時に見張っているのか</div>
-              <div class="meteor-bg-text">RTL-SDR 1 本の広帯域（1.024 MHz）で、直接波が届かず流星純度が高い遠距離 2 局（大津 360 km・豊川 220 km）と、受信系チェック用の近距離 2 局（東村山・柏）を同時監視しています。さらに狭帯域・床跳ね棄却・持続時間の 4 段階ゲートで家電雑音や航空機反射と切り分けます。</div>
+              <div class="meteor-bg-text">RTL-SDR 1 台の広帯域（1.024 MHz）で 4 局を一括受信しています。大津（360 km）と豊川（220 km）は地球の丸みと山岳で直接波が遮られるため、届いた信号が流星反射である確度が極めて高い「本命局」です。一方、近距離の東村山（25 km）・柏（30 km）は受信系の動作確認や近距離フェージングとの比較に活用し、4 段階の DSP ゲートで家電雑音や航空機反射を切り分けます。</div>
             </div>
           </div>
+
+          <!-- Visual 1: Forward Scatter Geometry Cross-Section -->
+          <div class="meteor-visual-card" style="margin-bottom:12px;">
+            <div class="meteor-visual-title">
+              <span>前方散乱の幾何学（断面図）— なぜ遠距離局は流星だけが届くのか</span>
+              <span class="mono-num" style="font-size:0.71rem; color:var(--text-muted);">鏡面反射条件 · 高度 85–110 km（下部熱圏・E層付近）</span>
+            </div>
+            <svg id="meteorGeometrySvg" class="meteor-visual-svg" viewBox="0 0 1120 230" role="img" aria-label="バイスタティック前方散乱の断面図">
+              <defs>
+                <linearGradient id="meteorAtmoGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4A039" stop-opacity="0.16"></stop>
+                  <stop offset="100%" stop-color="#D4A039" stop-opacity="0.02"></stop>
+                </linearGradient>
+              </defs>
+              <!-- Meteor ionization layer band (85-110km) -->
+              <rect x="20" y="28" width="1080" height="44" rx="4" fill="url(#meteorAtmoGrad)" stroke="rgba(212,160,57,0.28)" stroke-dasharray="4 4"></rect>
+              <text x="34" y="45" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="500">流星電離層（高度 85–110 km / 大気密度が急増し流星体が蒸発・電離）</text>
+
+              <!-- Aircraft altitude reference (10km) -->
+              <line x1="20" y1="138" x2="1100" y2="138" stroke="rgba(234,232,225,0.10)" stroke-dasharray="2 4"></line>
+              <text x="34" y="132" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9.5">航空機巡航高度（約 10 km）</text>
+
+              <!-- Curved Earth surface -->
+              <path d="M 20 198 Q 560 144 1100 198 L 1100 220 L 20 220 Z" fill="#1C1C1A" stroke="rgba(234,232,225,0.22)" stroke-width="1.5"></path>
+
+              <!-- Mountain silhouette between Otsu and Tokyo -->
+              <path d="M 430 165 L 485 144 L 530 156 L 575 138 L 625 162 Z" fill="#262623" stroke="rgba(234,232,225,0.18)" stroke-width="1"></path>
+              <text x="548" y="182" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9.5" text-anchor="middle">南アルプス・地球の丸み</text>
+
+              <!-- Meteor plasma trail at midpoint -->
+              <line x1="510" y1="36" x2="610" y2="66" stroke="#E07A38" stroke-width="4" stroke-linecap="round"></line>
+              <line x1="510" y1="36" x2="610" y2="66" stroke="#FFF2D6" stroke-width="1.5" stroke-linecap="round"></line>
+              <circle cx="560" cy="51" r="14" fill="rgba(224,122,56,0.18)" stroke="#E07A38" stroke-dasharray="3 2"></circle>
+              <text x="622" y="47" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="500">電離プラズマ柱（鏡面反射点）</text>
+              <text x="622" y="62" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9.5">入射角 = 反射角となる接平面上で前方散乱</text>
+
+              <!-- Forward scatter path (Otsu -> Plasma -> Tokyo) -->
+              <line x1="120" y1="184" x2="554" y2="53" stroke="#D4A039" stroke-width="2" marker-end="url(#meteorArrWarn)"></line>
+              <text x="310" y="106" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle" transform="rotate(-17 310 106)">53.372 MHz 連続波（50W）</text>
+              <line x1="566" y1="53" x2="994" y2="184" stroke="#4E9F76" stroke-width="2.2" marker-end="url(#meteorArrOk)"></line>
+              <text x="802" y="106" fill="#4E9F76" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle" transform="rotate(17 802 106)">前方散乱エコー（一瞬だけ到達）</text>
+
+              <!-- Blocked direct wave -->
+              <line x1="132" y1="186" x2="508" y2="156" stroke="#C9534B" stroke-width="1.3" stroke-dasharray="5 4"></line>
+              <text x="518" y="160" fill="#C9534B" font-family="JetBrains Mono, sans-serif" font-size="12" font-weight="700">×</text>
+              <text x="315" y="176" fill="#C9534B" font-family="JetBrains Mono, sans-serif" font-size="9.5" text-anchor="middle">直接波は地表・山岳で遮蔽</text>
+
+              <!-- Nearby station & aircraft scatter note -->
+              <circle cx="885" cy="176" r="4" fill="#5c9ead"></circle>
+              <text x="885" y="210" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="9.5" text-anchor="middle">東村山・柏 (25–30km)</text>
+              <line x1="885" y1="172" x2="940" y2="138" stroke="#5c9ead" stroke-width="1.1" stroke-dasharray="3 3"></line>
+              <line x1="940" y1="138" x2="996" y2="182" stroke="#5c9ead" stroke-width="1.1" stroke-dasharray="3 3"></line>
+              <text x="942" y="132" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="9" text-anchor="middle">航空機反射</text>
+
+              <!-- TX / RX markers -->
+              <circle cx="120" cy="186" r="5" fill="#D4A039"></circle>
+              <text x="120" y="210" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="500" text-anchor="middle">送信局: 大津 (JE3AKE) / 360 km</text>
+              <circle cx="1000" cy="186" r="5" fill="#4E9F76"></circle>
+              <text x="1000" y="210" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="500" text-anchor="middle">受信局: 東京ベランダ (RTL-SDR)</text>
+            </svg>
+            <div class="meteor-visual-caption">
+              53 MHz の電波は通常、電離層を突き抜けて宇宙へ抜けるため、360 km 離れた大津からの直接波は地球の丸みと山岳に阻まれて東京には届きません。流星が高度 85〜110 km へ突入し、送信局と受信局を焦点とする回転楕円面の接線方向に電離プラズマ柱が作られた瞬間だけ、電波が前方散乱されてベランダのアンテナへ降り注ぎます。
+            </div>
+          </div>
+
           <div class="meteor-seq-wrap">
             <svg id="meteorSequenceSvg" class="meteor-seq-svg" viewBox="0 0 1120 356" role="img" aria-label="各地上局から自宅ベランダでの流星判定までのシーケンス図">
               <defs>
@@ -5107,7 +5315,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <text x="224" y="90" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">53.372 MHz 連続波 (50W) を24時間送信</text>
               <line x1="336" y1="96" x2="546" y2="96" stroke="#6B6963" stroke-width="1.2" stroke-dasharray="4 4"></line>
               <text x="553" y="100" fill="#C9534B" font-family="JetBrains Mono, sans-serif" font-size="12" font-weight="600" text-anchor="middle">×</text>
-              <text x="444" y="90" fill="#6B6963" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">地球の丸みと山で遮られ届かず (-83 dBFS 無音)</text>
+              <text x="444" y="90" fill="#6B6963" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">地球の丸みと山岳で遮られ届かず (-83 dBFS 無音)</text>
 
               <!-- Phase 2: Meteor Forward Scatter -->
               <rect x="16" y="120" width="1088" height="74" rx="4" fill="rgba(212,160,57,0.05)" stroke="rgba(212,160,57,0.22)"></rect>
@@ -5115,58 +5323,58 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <rect x="254" y="142" width="164" height="22" rx="3" fill="#1C1C1A" stroke="rgba(212,160,57,0.55)"></rect>
               <text x="336" y="157" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">秒速35kmで電離・プラズマ柱生成</text>
               <line x1="112" y1="180" x2="328" y2="180" stroke="#D4A039" stroke-width="1.8" marker-end="url(#meteorArrWarn)"></line>
-              <text x="224" y="174" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">53.372 MHz がプラズマ柱に命中</text>
+              <text x="224" y="174" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">53.372 MHz がプラズマ柱に到達</text>
               <line x1="336" y1="180" x2="552" y2="180" stroke="#4E9F76" stroke-width="2" marker-end="url(#meteorArrOk)"></line>
-              <text x="448" y="174" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">前方散乱波が東京へ一瞬だけ降り注ぐ</text>
+              <text x="448" y="174" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">前方散乱波が東京へ一瞬だけ届く</text>
               <line x1="560" y1="180" x2="776" y2="180" stroke="#5c9ead" stroke-width="1.8" marker-end="url(#meteorArrTeal)"></line>
               <text x="672" y="174" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">1.024 MSPS 生I/Q (4局一括)</text>
 
               <!-- Phase 3: 4-Stage Meteor Identification Gate -->
               <rect x="16" y="204" width="1088" height="86" rx="4" fill="rgba(92,158,173,0.05)" stroke="rgba(92,158,173,0.22)"></rect>
-              <text x="26" y="220" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10">なぜ「ノイズではなく流星だ」と分かるのか (4段階 DSP ゲート / 32ms 刻み 65,536点 FFT)</text>
+              <text x="26" y="220" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10">雑音と流星を切り分ける 4 段階 DSP ゲート（65,536点 FFT · 周波数分解能 15.6 Hz · 時間刻み 32 ms）</text>
 
               <g font-family="JetBrains Mono, -apple-system, sans-serif">
                 <rect x="28" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
-                <text x="40" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 1 · 狭帯域スパイク</text>
-                <text x="40" y="266" fill="#9E9B93" font-size="10">普段のピーク中央値より +6.0 dB 超</text>
+                <text x="40" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 1 · 狭帯域スパイク検出</text>
+                <text x="40" y="266" fill="#9E9B93" font-size="10">平常時の中央値より +6.0 dB 超の鋭いピーク</text>
 
                 <rect x="296" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
                 <text x="308" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 2 · 広帯域ノイズ棄却</text>
-                <text x="308" y="266" fill="#9E9B93" font-size="10">床全体が +4.5 dB 跳ねる家電・雷を除外</text>
+                <text x="308" y="266" fill="#9E9B93" font-size="10">フロア全体が +4.5 dB 上昇する家電・雷を除外</text>
 
                 <rect x="564" y="230" width="246" height="48" rx="4" fill="#1C1C1A" stroke="rgba(234,232,225,0.16)"></rect>
                 <text x="576" y="248" fill="#5c9ead" font-size="10.5" font-weight="500">GATE 3 · 連続持続チェック</text>
-                <text x="576" y="266" fill="#9E9B93" font-size="10">連続 3フレーム (96 ms) 以上で確定</text>
+                <text x="576" y="266" fill="#9E9B93" font-size="10">連続 3 フレーム (96 ms) 以上の持続で確定</text>
 
                 <rect x="832" y="230" width="260" height="48" rx="4" fill="#1C1C1A" stroke="rgba(224,122,56,0.4)"></rect>
                 <text x="844" y="248" fill="#E07A38" font-size="10.5" font-weight="500">GATE 4 · 物理分類 &amp; 可聴化</text>
-                <text x="844" y="266" fill="#9E9B93" font-size="10">短/長/ヘッド判定 + 812.5 Hz WAV生成</text>
+                <text x="844" y="266" fill="#9E9B93" font-size="10">短/長/ヘッド分類 + 812.5 Hz ビート音生成</text>
               </g>
 
               <!-- Phase 4: Output to S3 and Viewer -->
               <line x1="784" y1="322" x2="1000" y2="322" stroke="#E07A38" stroke-width="2" marker-end="url(#meteorArrAccent)"></line>
               <text x="892" y="314" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10.5" text-anchor="middle">イベント JSON + 音声 WAV → Garage S3 (meteor/)</text>
-              <text x="1008" y="338" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">マップ発光 · 大気圏落下 · 音再生</text>
-              <text x="390" y="326" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">大津 (360km)・豊川 (220km) の遠距離局は直接波も航空機反射も届きにくく、流星純度が極めて高い</text>
+              <text x="1008" y="338" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">マップ表示 · 大気圏再現 · 音再生</text>
+              <text x="390" y="326" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="10" text-anchor="middle">遠距離の大津 (360 km)・豊川 (220 km) は直接波も航空機反射も届きにくく、流星エコーの確度が高い</text>
             </svg>
           </div>
 
           <div class="meteor-station-guide mono-num">
             <div class="meteor-station-guide-item">
               <div class="meteor-station-guide-title"><span>大津 (JE3AKE)</span><span style="color:#D4A039;">360 km · 本命</span></div>
-              <div class="meteor-station-guide-desc">53.372 MHz / 50W。直接波到達外のため、受かれば長野・山梨上空の高純度流星。</div>
+              <div class="meteor-station-guide-desc">53.372 MHz / 50W。直接波が届かない距離のため、受信できれば長野・山梨上空の流星反射である確度が極めて高い。</div>
             </div>
             <div class="meteor-station-guide-item">
               <div class="meteor-station-guide-title"><span>豊川 (JA2SDA)</span><span style="color:#D4A039;">220 km · 本命</span></div>
-              <div class="meteor-station-guide-desc">53.100 MHz / 50W (GPS同期)。富士・駿河湾上空の高度 100 km 反射を狙う。</div>
+              <div class="meteor-station-guide-desc">53.100 MHz / 50W（GPS 同期）。周波数の基準精度が高く、富士山〜駿河湾上空の高度 100 km 反射を狙える。</div>
             </div>
             <div class="meteor-station-guide-item">
               <div class="meteor-station-guide-title"><span>東村山 (JJ1RLQ)</span><span style="color:var(--text-muted);">25 km · 参考</span></div>
-              <div class="meteor-station-guide-desc">52.905 MHz / 50W。受信系の疎通確認用。近距離のため航空機反射も混入し得る。</div>
+              <div class="meteor-station-guide-desc">52.905 MHz / 50W。受信系の疎通確認用。近距離のため羽田・横田周辺の航空機反射も混入しやすい。</div>
             </div>
             <div class="meteor-station-guide-item">
               <div class="meteor-station-guide-title"><span>柏 (JS1TYO/1)</span><span style="color:var(--text-muted);">30 km · 参考</span></div>
-              <div class="meteor-station-guide-desc">53.7458 MHz / 10W。北東方向の補助監視および近距離フェージング比較用。</div>
+              <div class="meteor-station-guide-desc">53.7458 MHz / 10W。北東方向の補助監視および近距離フェージングとの比較用。</div>
             </div>
           </div>
         </section>
@@ -5176,36 +5384,133 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <span class="meteor-card-title">流星電波観測の読み解き ＆ 物理豆知識</span>
             <span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">HRO 53 MHz Forward Scatter · 高度 85–110 km</span>
           </div>
+
+          <!-- Visual 2 & 3: Echo Types + Dawn Peak & Wavelength Law -->
+          <div class="meteor-visual-grid">
+            <div class="meteor-visual-card">
+              <div class="meteor-visual-title">
+                <span>3 種類のエコー波形と物理の違い（ウォーターフォール見本）</span>
+                <span class="mono-num" style="font-size:0.7rem; color:var(--text-muted);">縦: 周波数偏移 / 横: 時間</span>
+              </div>
+              <svg id="meteorEchoTypesSvg" class="meteor-visual-svg" viewBox="0 0 540 190" role="img" aria-label="短・長・ヘッドエコーのウォーターフォール比較図">
+                <!-- Panel 1: Underdense -->
+                <rect x="8" y="8" width="166" height="174" rx="4" fill="#141413" stroke="rgba(92,158,173,0.35)"></rect>
+                <text x="18" y="25" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="600">1. 短・アンダーデンス</text>
+                <line x1="18" y1="84" x2="164" y2="84" stroke="rgba(234,232,225,0.16)" stroke-dasharray="3 3"></line>
+                <text x="164" y="79" fill="#6B6963" font-family="JetBrains Mono, sans-serif" font-size="8.5" text-anchor="end">0 Hz</text>
+                <!-- Sharp vertical-like brief blip -->
+                <rect x="52" y="79" width="22" height="10" rx="2" fill="#5c9ead" opacity="0.95"></rect>
+                <rect x="74" y="81" width="18" height="6" rx="2" fill="#5c9ead" opacity="0.45"></rect>
+                <rect x="92" y="82" width="12" height="4" rx="2" fill="#5c9ead" opacity="0.2"></rect>
+                <text x="18" y="122" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="9.5">電子線密度 q &lt; 10¹⁴ /m</text>
+                <text x="18" y="138" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">電波が柱を透過しつつ散乱。</text>
+                <text x="18" y="152" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">0.1〜0.5 s で指数減衰。</text>
+                <text x="18" y="170" fill="#5c9ead" font-family="JetBrains Mono, sans-serif" font-size="9.5">音: 短い「ピン」</text>
+
+                <!-- Panel 2: Overdense -->
+                <rect x="187" y="8" width="166" height="174" rx="4" fill="#141413" stroke="rgba(212,160,57,0.4)"></rect>
+                <text x="197" y="25" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="600">2. 長・オーバーデンス</text>
+                <line x1="197" y1="84" x2="343" y2="84" stroke="rgba(234,232,225,0.16)" stroke-dasharray="3 3"></line>
+                <!-- Long wavy ribbon due to upper-atmosphere wind -->
+                <path d="M 206 84 C 224 74, 240 96, 260 82 C 280 68, 302 95, 336 78" fill="none" stroke="#D4A039" stroke-width="7" stroke-linecap="round" opacity="0.88"></path>
+                <path d="M 206 84 C 224 74, 240 96, 260 82 C 280 68, 302 95, 336 78" fill="none" stroke="#FFF2D6" stroke-width="2" stroke-linecap="round"></path>
+                <text x="197" y="122" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="9.5">電子線密度 q ≥ 10¹⁴ /m</text>
+                <text x="197" y="138" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">プラズマ表面で全反射し持続。</text>
+                <text x="197" y="152" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">超高層風で周波数が波打つ。</text>
+                <text x="197" y="170" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="9.5">音: 揺れる「ワァン…」</text>
+
+                <!-- Panel 3: Head Echo -->
+                <rect x="366" y="8" width="166" height="174" rx="4" fill="#141413" stroke="rgba(224,122,56,0.45)"></rect>
+                <text x="376" y="25" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="10.5" font-weight="600">3. ヘッドエコー候補</text>
+                <line x1="376" y1="84" x2="522" y2="84" stroke="rgba(234,232,225,0.16)" stroke-dasharray="3 3"></line>
+                <!-- Fast downward chirp -->
+                <path d="M 392 44 Q 422 72 454 106" fill="none" stroke="#E07A38" stroke-width="4.5" stroke-linecap="round"></path>
+                <path d="M 392 44 Q 422 72 454 106" fill="none" stroke="#FFF2D6" stroke-width="1.5" stroke-linecap="round"></path>
+                <rect x="454" y="80" width="50" height="8" rx="2" fill="#D4A039" opacity="0.55"></rect>
+                <text x="376" y="122" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="9.5">突入先端の球状プラズマ反射</text>
+                <text x="376" y="138" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">秒速数十 km の接近→通過で</text>
+                <text x="376" y="152" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">周波数が急降下する軌跡。</text>
+                <text x="376" y="170" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="9.5">音: 急掃引「ピュイーン」</text>
+              </svg>
+            </div>
+
+            <div class="meteor-visual-card">
+              <div class="meteor-visual-title">
+                <span>なぜ朝方に増えるのか ＆ 53 MHz が有利な物理則</span>
+                <span class="mono-num" style="font-size:0.7rem; color:var(--text-muted);">公転速度 30 km/s · Pᵣ ∝ λ³, τ ∝ λ²</span>
+              </div>
+              <svg id="meteorPhysicsSvg" class="meteor-visual-svg" viewBox="0 0 540 190" role="img" aria-label="地球の公転と朝方ピークおよび53MHz波長則の比較図">
+                <!-- Left half: Earth orbit & Dawn peak -->
+                <rect x="8" y="8" width="258" height="174" rx="4" fill="#141413" stroke="rgba(234,232,225,0.12)"></rect>
+                <text x="18" y="25" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="600">地球の公転と朝方ピーク (06:00 JST)</text>
+                <!-- Orbit arrow -->
+                <line x1="136" y1="102" x2="136" y2="40" stroke="#E07A38" stroke-width="2" marker-end="url(#meteorArrAccent)"></line>
+                <text x="144" y="50" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="9">公転進行方向 (30 km/s)</text>
+                <!-- Earth circle: day right, night left -->
+                <circle cx="136" cy="108" r="32" fill="#1E2B38" stroke="rgba(234,232,225,0.3)" stroke-width="1.2"></circle>
+                <path d="M 136 76 A 32 32 0 0 1 136 140 Z" fill="rgba(212,160,57,0.22)"></path>
+                <text x="136" y="72" fill="#D4A039" font-family="JetBrains Mono, sans-serif" font-size="9" text-anchor="middle" font-weight="600">06:00 (明け方: 正面衝突)</text>
+                <text x="136" y="153" fill="#6B6963" font-family="JetBrains Mono, sans-serif" font-size="9" text-anchor="middle">18:00 (夕方: 追いつく粒のみ)</text>
+                <text x="92" y="111" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="8.5" text-anchor="end">00:00</text>
+                <text x="180" y="111" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="8.5">12:00</text>
+                <!-- Incoming meteoroids from top -->
+                <line x1="94" y1="42" x2="112" y2="66" stroke="#5c9ead" stroke-width="1.4" stroke-dasharray="2 2"></line>
+                <line x1="178" y1="42" x2="160" y2="66" stroke="#5c9ead" stroke-width="1.4" stroke-dasharray="2 2"></line>
+                <text x="18" y="172" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">朝方は進行方向が真上を向き散発流星が最多</text>
+
+                <!-- Right half: Wavelength Law 53 MHz vs 137 MHz -->
+                <rect x="274" y="8" width="258" height="174" rx="4" fill="#141413" stroke="rgba(234,232,225,0.12)"></rect>
+                <text x="284" y="25" fill="#EAE8E1" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="600">波長則: 53 MHz vs 137 MHz</text>
+
+                <text x="284" y="49" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9.5">受信電力 (Pᵣ ∝ λ³)</text>
+                <rect x="284" y="55" width="210" height="14" rx="2" fill="#E07A38"></rect>
+                <text x="498" y="66" fill="#E07A38" font-family="JetBrains Mono, sans-serif" font-size="9.5" font-weight="600">17倍</text>
+                <text x="290" y="65" fill="#141413" font-family="JetBrains Mono, sans-serif" font-size="8.5" font-weight="600">53 MHz (λ = 5.66 m)</text>
+                <rect x="284" y="73" width="14" height="12" rx="2" fill="#6B6963"></rect>
+                <text x="304" y="83" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="8.5">137 MHz (λ = 2.19 m · 基準 1倍)</text>
+
+                <text x="284" y="109" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9.5">エコー持続時間 (τ ∝ λ²)</text>
+                <rect x="284" y="115" width="176" height="14" rx="2" fill="#4E9F76"></rect>
+                <text x="466" y="126" fill="#4E9F76" font-family="JetBrains Mono, sans-serif" font-size="9.5" font-weight="600">6.7倍</text>
+                <text x="290" y="125" fill="#141413" font-family="JetBrains Mono, sans-serif" font-size="8.5" font-weight="600">53 MHz (+8.2 dB 相当の滞在時間)</text>
+                <rect x="284" y="133" width="26" height="12" rx="2" fill="#6B6963"></rect>
+                <text x="316" y="143" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="8.5">137 MHz (基準 1倍)</text>
+
+                <text x="284" y="172" fill="#9E9B93" font-family="JetBrains Mono, sans-serif" font-size="9">低周波ほど有利だが 30 MHz 以下は電離層雑音が増大</text>
+              </svg>
+            </div>
+          </div>
+
           <div class="meteor-trivia-grid">
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">01 // DAYTIME &amp; DAWN</span>
-              <div class="meteor-trivia-title">なぜ昼間や曇りでも流星が見えるのか</div>
-              <div class="meteor-trivia-text">53 MHz の電波は雲を素通りし太陽光の眩しさも受けません。さらに午前 6 時前後は地球の公転進行方向が真上を向くため、正面衝突する散発流星が増え、肉眼では見えない朝方が電波観測のピークになります。</div>
+              <div class="meteor-trivia-title">なぜ昼間や曇天でも流星を捉えられるのか</div>
+              <div class="meteor-trivia-text">波長 5.6 m の 53 MHz 電波は雲粒や雨滴による散乱をほとんど受けず、太陽光の影響も受けません。さらに午前 6 時前後は地球の公転進行方向（秒速約 30 km）が観測地の天頂付近を向くため、大気へ正面から飛び込む散発流星が増えます。肉眼では見られない昼間や明け方こそ、電波観測が本領を発揮する時間帯です。</div>
             </div>
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">02 // WAVELENGTH LAW</span>
               <div class="meteor-trivia-title">137 MHz ではなく 53 MHz を使う理由</div>
-              <div class="meteor-trivia-text">流星散乱の受信電力は波長の 3 乗、持続時間は波長の 2 乗に比例します。53 MHz は気象衛星の 137 MHz に比べ受信電力が約 17 倍 (+12 dB)、持続時間が約 6.7 倍も有利になる物理的なスイートスポットです。</div>
+              <div class="meteor-trivia-text">アンダーデンス散乱の受信電力は波長の 3 乗（λ³）、エコーの減衰時定数は波長の 2 乗（λ²）に比例します。気象衛星に使う 137 MHz（λ = 2.19 m）と比べると、53 MHz（λ = 5.66 m）は受信電力が約 17 倍（+12.3 dB）、持続時間が約 6.7 倍も有利です。一方、30 MHz 以下の短波帯では通常の電離層反射や銀河雑音が強まるため、50〜53 MHz 帯が流星観測の最適帯域とされています。</div>
             </div>
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">03 // PLASMA FREQUENCY</span>
-              <div class="meteor-trivia-title">短い「ピン」と長い「ボワァ」の境目</div>
-              <div class="meteor-trivia-text">電離柱の電子密度が 53 MHz の臨界値 (約 3.5×10¹³ 個/m³) 未満だと電波が透過しつつ散乱して一瞬で減衰します。臨界値を超えると空に金属棒が浮かんだように全反射し、数秒〜数十秒続くロングエコーになります。</div>
+              <div class="meteor-trivia-title">短い「ピン」と長い「ワァン…」を分ける臨界密度</div>
+              <div class="meteor-trivia-text">流星が空気分子と衝突して作る電離柱には、電子密度 nₑ で決まる固有のプラズマ周波数 fₚ ≈ 9√nₑ [Hz] があります。fₚ が 53 MHz を下回る（nₑ &lt; 約 3.5×10¹³ 個/m³）と、電波は柱を通り抜けながら個々の電子で弱く散乱されるため 0.1〜0.5 秒で消えます。臨界値を超えるとプラズマ柱の表面が電波を全反射する境界面になり、拡散して薄まるまで数秒〜数十秒も続くロングエコーになります。</div>
             </div>
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">04 // BEATDOWN &amp; WIND</span>
-              <div class="meteor-trivia-title">音の正体は電波の変換、揺れは高度 100 km の風</div>
-              <div class="meteor-trivia-text">高度 100 km はほぼ真空で音波は届かないため、53 MHz 電波を 812.5 Hz へ下げて聴いています。ロングエコー中に音程が上下し「ワァン…」と揺れるのは、風速 50〜100 m/s の超高層風がプラズマ柱を流すドップラー効果です。</div>
+              <div class="meteor-trivia-title">音の正体は電波の周波数変換、揺れは高度 100 km の風</div>
+              <div class="meteor-trivia-text">流星が燃える高度 100 km は大気が極めて薄く、音波は地上まで届きません。ここで聴いている音は、53 MHz 帯の受信電波をデジタル信号処理で 812.5 Hz 基準の可聴域へ落としたビート音です。ロングエコー中に音程が上下して「ワァン…」と揺れるのは、高度 90〜105 km を秒速 50〜100 m で吹く超高層風が電離柱を流し、反射波に数 Hz〜十数 Hz のドップラー偏移をもたらすためです。</div>
             </div>
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">05 // ASTEROID PARENT</span>
-              <div class="meteor-trivia-title">ふたご座流星群の親は「岩の小惑星」</div>
-              <div class="meteor-trivia-text">多くの流星群は氷の彗星が起源ですが、ふたご座流星群の母天体は太陽へ水星より近づく小惑星 (3200) ファエトンです。岩石質で密度が高いため大気奥深くまで耐え、明るい流星と強い電離柱を作りやすいのが特徴です。</div>
+              <div class="meteor-trivia-title">ふたご座流星群の母天体は「岩石質の小惑星」</div>
+              <div class="meteor-trivia-text">多くの流星群は氷とチリでできた彗星を起源としますが、ふたご座流星群の母天体は水星軌道の内側まで太陽へ近づく小惑星 (3200) ファエトンです。太陽熱で表面が割れて放出された岩石質の粒は密度が高く（約 2–3 g/cm³）、大気の奥深く（高度 85 km 付近）まで崩れずに突入するため、明るく電子密度の高い電離柱を作りやすいのが特徴です。</div>
             </div>
             <div class="meteor-trivia-card">
               <span class="meteor-trivia-num mono-num">06 // ASYMMETRIC PEAK</span>
-              <div class="meteor-trivia-title">極大は「ゆっくり増えて、ストンと落ちる」</div>
-              <div class="meteor-trivia-text">地球がダストの帯を横切るとき、ふたご座流星群は極大 (12/14 23:00 JST) に向け 1〜2 日かけてじわじわ増え、通過後は半日〜1 日で急減します。時間別グラフで地球がチリの帯を抜ける瞬間を追えます。</div>
+              <div class="meteor-trivia-title">極大は「ゆっくり増えて、急に減る」非対称カーブ</div>
+              <div class="meteor-trivia-text">地球がふたご座流星群のダストの帯を横切るとき、出現数は極大（12/14 23:00 JST 頃）に向けて 1〜2 日かけて緩やかに増え、極大を過ぎると半日〜1 日ほどで急激に減少します。これは太陽輻射圧（ポインティング・ロバートソン効果）により粒の大きさごとに軌道分布が偏るためで、時間別グラフを見ると地球がダスト帯を通り抜ける様子をそのまま追えます。</div>
             </div>
           </div>
         </section>
@@ -9430,7 +9735,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let meteorReplayLoop = false;
     let meteorWfCacheKey = null;
     let meteorWfCacheCanvas = null;
+    const METEOR_GIF_MAX_EVENTS = 60;
     let meteorGifSelectedKeys = new Set();
+    let meteorFilterDate = '';
+    let meteorFilterStartHour = '';
+    let meteorFilterEndHour = '';
+    let meteorGifCancelRequested = false;
 
     const meteorGeoStations = {
       tokyo: { name: '東京 RX', short: '東京', callsign: 'RX', lat: 35.6895, lon: 139.6917, isRx: true },
@@ -10274,15 +10584,118 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       el.textContent = diffSec > 0 ? `${days}d ${pad2(hrs)}h ${pad2(mins)}m` : `+${days}d ${pad2(hrs)}h`;
     }
 
-    async function meteorFetchObservations() {
+    function meteorBuildObservationsUrl() {
+      const params = new URLSearchParams();
+      if (meteorFilterDate) {
+        params.set('date', meteorFilterDate);
+        params.set('limit', '300');
+      }
+      if (meteorFilterStartHour !== '') {
+        params.set('start_hour', meteorFilterStartHour);
+      }
+      if (meteorFilterEndHour !== '') {
+        params.set('end_hour', meteorFilterEndHour);
+      }
+      const qs = params.toString();
+      return qs ? `/api/meteor-observations?${qs}` : '/api/meteor-observations';
+    }
+
+    function meteorRenderTimeFilterControls(data) {
+      const dateSel = document.getElementById('meteorDateSelect');
+      const dates = data.available_dates || [];
+      if (dateSel) {
+        const currentVal = meteorFilterDate;
+        const options = ['<option value="">最新120件 (自動)</option>'];
+        dates.forEach(d => {
+          const val = d.date_jst || '';
+          const cnt = d.count || 0;
+          const selected = val === currentVal ? ' selected' : '';
+          options.push(`<option value="${val}"${selected}>${val} (${cnt}件)</option>`);
+        });
+        dateSel.innerHTML = options.join('');
+        dateSel.value = currentVal;
+      }
+
+      const startSel = document.getElementById('meteorStartHourSelect');
+      const endSel = document.getElementById('meteorEndHourSelect');
+      if (startSel) startSel.value = meteorFilterStartHour;
+      if (endSel) endSel.value = meteorFilterEndHour;
+
+      const summaryEl = document.getElementById('meteorFilterSummary');
+      const af = data.applied_filter || {};
+      if (summaryEl) {
+        if (meteorFilterDate) {
+          const hRange = (meteorFilterStartHour !== '' || meteorFilterEndHour !== '')
+            ? ` ${meteorFilterStartHour !== '' ? String(meteorFilterStartHour).padStart(2, '0') : '00'}:00–${meteorFilterEndHour !== '' ? String(meteorFilterEndHour).padStart(2, '0') : '24'}:00`
+            : ' 全時間';
+          summaryEl.textContent = `${meteorFilterDate}${hRange} · 該当 ${af.matched_total != null ? af.matched_total : (data.events || []).length}件`;
+        } else {
+          summaryEl.textContent = `全期間から最新 ${(data.events || []).length}件を表示中`;
+        }
+      }
+
+      const recBar = document.getElementById('meteorRecommendedBar');
+      const recs = data.recommended_sets || [];
+      if (recBar) {
+        if (recs.length === 0) {
+          recBar.innerHTML = '<span class="mono-num" style="font-size:0.72rem; color:var(--text-muted);">おすすめ候補はまだありません</span>';
+        } else {
+          recBar.innerHTML = recs.map(r => {
+            const isActive = (
+              meteorFilterDate === r.date_jst &&
+              String(meteorFilterStartHour) === String(r.start_hour) &&
+              String(meteorFilterEndHour) === String(r.end_hour)
+            );
+            return `<button type="button" class="meteor-rec-chip mono-num${isActive ? ' active' : ''}" title="クリックでこの時間帯を表示し、まとめて GIF 選択します" onclick="meteorApplyRecommendedSet('${r.date_jst}', ${r.start_hour}, ${r.end_hour})"><span class="meteor-rec-tag">${r.tag}</span><span>${r.label}</span><span style="color:var(--text-secondary);">(${r.event_count}件)</span></button>`;
+          }).join('');
+        }
+      }
+    }
+
+    function meteorApplyTimeFilter() {
+      const dateSel = document.getElementById('meteorDateSelect');
+      const startSel = document.getElementById('meteorStartHourSelect');
+      const endSel = document.getElementById('meteorEndHourSelect');
+      meteorFilterDate = dateSel ? dateSel.value : '';
+      meteorFilterStartHour = startSel ? startSel.value : '';
+      meteorFilterEndHour = endSel ? endSel.value : '';
+      if (meteorFilterStartHour !== '' && meteorFilterEndHour !== '' && Number(meteorFilterEndHour) <= Number(meteorFilterStartHour)) {
+        meteorFilterEndHour = String(Math.min(24, Number(meteorFilterStartHour) + 1));
+        if (endSel) endSel.value = meteorFilterEndHour;
+      }
+      meteorGifSelectedKeys.clear();
+      meteorFetchObservations(false);
+    }
+
+    function meteorResetTimeFilter() {
+      meteorFilterDate = '';
+      meteorFilterStartHour = '';
+      meteorFilterEndHour = '';
+      meteorGifSelectedKeys.clear();
+      meteorFetchObservations(false);
+    }
+
+    function meteorApplyRecommendedSet(dateJst, startHour, endHour) {
+      meteorFilterDate = String(dateJst || '');
+      meteorFilterStartHour = String(startHour);
+      meteorFilterEndHour = String(endHour);
+      meteorGifSelectedKeys.clear();
+      meteorFetchObservations(true);
+    }
+
+    async function meteorFetchObservations(autoSelectForGif = false) {
       meteorUpdateGeminidsCountdown();
       meteorBindAudioControls();
       try {
-        const res = await fetch('/api/meteor-observations');
+        const res = await fetch(meteorBuildObservationsUrl());
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         meteorCachedData = data;
+        meteorRenderTimeFilterControls(data);
         meteorRenderDashboard(data);
+        if (autoSelectForGif) {
+          meteorSelectAllForGif();
+        }
         const upd = document.getElementById('meteorLastUpdated');
         if (upd) {
           upd.textContent = meteorFormatJst(new Date().toISOString()) + ' JST';
@@ -10609,33 +11022,55 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       meteorUpdateGifSelectionMeta();
     }
 
+    function meteorResolveGifProfile(eventCount, mode) {
+      if (mode === 'high') {
+        return { width: 800, height: 450, framesPerEvent: 18, frameDelayMs: 90, endDelayMs: 360, label: '標準高画質' };
+      }
+      if (mode === 'compact') {
+        return { width: 640, height: 360, framesPerEvent: 9, frameDelayMs: 95, endDelayMs: 280, label: 'ロング軽量' };
+      }
+      if (mode === 'fast') {
+        return { width: 520, height: 292, framesPerEvent: 6, frameDelayMs: 90, endDelayMs: 220, label: '超ロング高速' };
+      }
+      // auto: 件数に応じて自動的に画質・フレーム数を最適化
+      if (eventCount <= 15) {
+        return { width: 800, height: 450, framesPerEvent: 18, frameDelayMs: 90, endDelayMs: 360, label: '自動: 標準高画質' };
+      }
+      if (eventCount <= 35) {
+        return { width: 640, height: 360, framesPerEvent: 10, frameDelayMs: 95, endDelayMs: 280, label: '自動: ロング軽量' };
+      }
+      return { width: 520, height: 292, framesPerEvent: 7, frameDelayMs: 90, endDelayMs: 220, label: '自動: 超ロング高速' };
+    }
+
     function meteorUpdateGifSelectionMeta() {
       const meta = document.getElementById('meteorGifCountMeta');
       const btn = document.getElementById('meteorGifExportBtn');
+      const qualSel = document.getElementById('meteorGifQualitySelect');
       const filtered = meteorGetFilteredEvents();
       const validSet = new Set(filtered.map(e => e.s3_key));
       let count = 0;
       meteorGifSelectedKeys.forEach(k => { if (validSet.has(k)) count++; });
+      const targetN = count > 0 ? Math.min(METEOR_GIF_MAX_EVENTS, count) : Math.min(5, filtered.length);
+      const prof = meteorResolveGifProfile(targetN, qualSel ? qualSel.value : 'auto');
       if (meta) {
         if (count > 0) {
-          meta.textContent = `${count}件選択中 (最大10件)`;
+          meta.textContent = `${count}件選択中 (最大${METEOR_GIF_MAX_EVENTS}件 · ${prof.width}×${prof.height})`;
           meta.style.color = 'var(--accent)';
         } else {
-          const fallbackN = Math.min(5, filtered.length);
-          meta.textContent = fallbackN > 0 ? `未選択 (最新${fallbackN}件で出力)` : 'イベント待機中';
+          meta.textContent = targetN > 0 ? `未選択 (最新${targetN}件で出力)` : 'イベント待機中';
           meta.style.color = 'var(--text-muted)';
         }
       }
       if (btn) {
         btn.disabled = filtered.length === 0;
-        btn.textContent = count > 0 ? `選択した ${Math.min(10, count)}件を GIF 保存` : 'まとめ GIF を生成して保存';
+        btn.textContent = count > 0 ? `選択した ${targetN}件を GIF 保存` : 'まとめ GIF を生成して保存';
       }
     }
 
     function meteorToggleGifSelect(encodedKey, isChecked) {
       const key = decodeURIComponent(encodedKey);
       if (isChecked) {
-        if (meteorGifSelectedKeys.size >= 10) {
+        if (meteorGifSelectedKeys.size >= METEOR_GIF_MAX_EVENTS) {
           meteorRenderEventList();
           return;
         }
@@ -10649,7 +11084,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorSelectTopForGif(limit) {
       const filtered = meteorGetFilteredEvents();
       meteorGifSelectedKeys.clear();
-      filtered.slice(0, Math.min(10, limit)).forEach(e => {
+      filtered.slice(0, Math.min(METEOR_GIF_MAX_EVENTS, limit)).forEach(e => {
+        if (e.s3_key) meteorGifSelectedKeys.add(e.s3_key);
+      });
+      meteorRenderEventList();
+    }
+
+    function meteorSelectAllForGif() {
+      const filtered = meteorGetFilteredEvents();
+      meteorGifSelectedKeys.clear();
+      filtered.slice(0, METEOR_GIF_MAX_EVENTS).forEach(e => {
         if (e.s3_key) meteorGifSelectedKeys.add(e.s3_key);
       });
       meteorRenderEventList();
@@ -10658,6 +11102,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function meteorClearGifSelection() {
       meteorGifSelectedKeys.clear();
       meteorRenderEventList();
+    }
+
+    function meteorCancelDigestGif() {
+      meteorGifCancelRequested = true;
     }
 
     async function meteorSelectEvent(encodedKey, playSound = false) {
@@ -11342,32 +11790,49 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const filtered = meteorGetFilteredEvents();
       if (filtered.length === 0) return;
 
-      let chosen = filtered.filter(e => meteorGifSelectedKeys.has(e.s3_key)).slice(0, 10);
+      let chosen = filtered.filter(e => meteorGifSelectedKeys.has(e.s3_key)).slice(0, METEOR_GIF_MAX_EVENTS);
       if (chosen.length === 0) {
         chosen = filtered.slice(0, Math.min(5, filtered.length));
       }
       // 古い順 -> 新しい順の時系列ダイジェストに整列
       chosen = chosen.slice().reverse();
 
+      const qualSel = document.getElementById('meteorGifQualitySelect');
+      const profile = meteorResolveGifProfile(chosen.length, qualSel ? qualSel.value : 'auto');
+
       const btn = document.getElementById('meteorGifExportBtn');
+      const cancelBtn = document.getElementById('meteorGifCancelBtn');
       const box = document.getElementById('meteorGifProgressBox');
       const fill = document.getElementById('meteorGifProgressFill');
       const text = document.getElementById('meteorGifProgressText');
 
+      meteorGifCancelRequested = false;
       if (btn) btn.disabled = true;
+      if (cancelBtn) cancelBtn.style.display = 'inline-block';
       if (box) box.style.display = 'flex';
       if (fill) fill.style.width = '0%';
-      if (text) text.textContent = `${chosen.length}件の詳細データを取得中...`;
+      if (text) text.textContent = `${chosen.length}件の詳細データを取得中 (${profile.label})...`;
 
       try {
-        const details = (await Promise.all(chosen.map(async (item) => {
-          if (meteorCurrentEventDetail && meteorCurrentEventDetail.s3_key === item.s3_key) {
-            return meteorCurrentEventDetail;
+        // 同時接続を抑えつつ 6 件ずつバッチ並列フェッチ
+        const details = [];
+        const batchSize = 6;
+        for (let i = 0; i < chosen.length; i += batchSize) {
+          if (meteorGifCancelRequested) {
+            throw new Error('生成を中止しました');
           }
-          const res = await fetch('/api/meteor-event?key=' + encodeURIComponent(item.s3_key));
-          if (!res.ok) return null;
-          return await res.json();
-        }))).filter(Boolean);
+          const slice = chosen.slice(i, i + batchSize);
+          const batchRes = await Promise.all(slice.map(async (item) => {
+            if (meteorCurrentEventDetail && meteorCurrentEventDetail.s3_key === item.s3_key) {
+              return meteorCurrentEventDetail;
+            }
+            const res = await fetch('/api/meteor-event?key=' + encodeURIComponent(item.s3_key));
+            if (!res.ok) return null;
+            return await res.json();
+          }));
+          batchRes.forEach(ev => { if (ev) details.push(ev); });
+          if (text) text.textContent = `詳細データを取得中 (${Math.min(i + batchSize, chosen.length)}/${chosen.length}件)...`;
+        }
 
         if (details.length === 0) {
           throw new Error('詳細データを取得できませんでした');
@@ -11375,17 +11840,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         const { GIFEncoder, quantize, applyPalette } = gifencModule;
         const gif = GIFEncoder();
-        const gw = 800, gh = 450;
+        const baseW = 800, baseH = 450;
+        const gw = profile.width, gh = profile.height;
+        const scaleX = gw / baseW, scaleY = gh / baseH;
         const canvas = document.createElement('canvas');
         canvas.width = gw;
         canvas.height = gh;
         const gctx = canvas.getContext('2d');
 
-        const framesPerEvent = 18;
+        const framesPerEvent = profile.framesPerEvent;
         const totalFrames = details.length * framesPerEvent;
         let doneFrames = 0;
 
         for (let ei = 0; ei < details.length; ei++) {
+          if (meteorGifCancelRequested) {
+            throw new Error('生成を中止しました');
+          }
           const ev = details[ei];
           const wfOff = meteorBuildDigestWfCanvas(ev.waterfall || {});
           const env = ev.envelope || {};
@@ -11411,7 +11881,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             : ev.echo_class === 'HEAD_ECHO_CANDIDATE' ? 'ヘッドエコー候補' : '短・アンダーデンス';
 
           for (let fi = 0; fi < framesPerEvent; fi++) {
-            const frac = fi / (framesPerEvent - 1);
+            if (meteorGifCancelRequested) {
+              throw new Error('生成を中止しました');
+            }
+            const frac = framesPerEvent > 1 ? (fi / (framesPerEvent - 1)) : 1;
             const tRel = tStart + frac * (tEnd - tStart);
             const sample = meteorSampleEnvelopeAt(animMeta, tRel);
             const inHit = tRel >= -0.05 && tRel <= Number(ev.duration_sec || 0.4) + 0.45;
@@ -11419,14 +11892,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const entrySpan = Math.max(0.35, Math.min(0.85, Number(ev.duration_sec || 0.45)));
             const animProgress = Math.max(0, Math.min(1, (tRel + 0.15) / entrySpan));
 
+            gctx.save();
+            gctx.scale(scaleX, scaleY);
+
             gctx.fillStyle = '#141413';
-            gctx.fillRect(0, 0, gw, gh);
+            gctx.fillRect(0, 0, baseW, baseH);
 
             // Top title bar
             gctx.fillStyle = '#1C1C1A';
-            gctx.fillRect(0, 0, gw, 34);
+            gctx.fillRect(0, 0, baseW, 34);
             gctx.strokeStyle = 'rgba(234, 232, 225, 0.12)';
-            gctx.beginPath(); gctx.moveTo(0, 34.5); gctx.lineTo(gw, 34.5); gctx.stroke();
+            gctx.beginPath(); gctx.moveTo(0, 34.5); gctx.lineTo(baseW, 34.5); gctx.stroke();
 
             gctx.font = '600 11.5px monospace';
             gctx.fillStyle = '#E07A38';
@@ -11435,7 +11911,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             gctx.fillStyle = '#EAE8E1';
             gctx.textAlign = 'right';
-            gctx.fillText(`[ ${ei + 1} / ${details.length} ]  ${meteorFormatJst(ev.detected_at_utc)} JST`, gw - 12, 21);
+            gctx.fillText(`[ ${ei + 1} / ${details.length} ]  ${meteorFormatJst(ev.detected_at_utc)} JST`, baseW - 12, 21);
 
             // Middle: Map (left) + Sky (right)
             meteorDrawDigestMapPane(gctx, 12, 42, 382, 206, ev, animMeta, tRel, animIntensity, animProgress, fi);
@@ -11463,18 +11939,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             // Overall progress hairline at bottom
             const overallFrac = (doneFrames + 1) / totalFrames;
             gctx.fillStyle = '#E07A38';
-            gctx.fillRect(0, gh - 3, gw * overallFrac, 3);
+            gctx.fillRect(0, baseH - 3, baseW * overallFrac, 3);
+            gctx.restore();
 
             const rgba = gctx.getImageData(0, 0, gw, gh).data;
             const palette = quantize(rgba, 256);
             const index = applyPalette(rgba, palette);
-            const delayMs = fi === framesPerEvent - 1 ? 360 : 90;
+            const delayMs = fi === framesPerEvent - 1 ? profile.endDelayMs : profile.frameDelayMs;
             gif.writeFrame(index, gw, gh, { palette, delay: delayMs });
 
             doneFrames++;
             const pct = Math.min(100, Math.round((doneFrames / totalFrames) * 100));
             if (fill) fill.style.width = `${pct}%`;
-            if (text) text.textContent = `GIF 生成中 ${pct}% (${ei + 1}/${details.length}件)`;
+            if (text) text.textContent = `GIF 生成中 ${pct}% (${ei + 1}/${details.length}件 · ${gw}×${gh})`;
             await new Promise(r => setTimeout(r, 0));
           }
         }
@@ -11484,20 +11961,30 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const blob = new Blob([bytes], { type: 'image/gif' });
         const url = URL.createObjectURL(blob);
         const now = new Date();
-        const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        let fileTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        if (meteorFilterDate) {
+          const dClean = meteorFilterDate.replace(/-/g, '');
+          const hStart = meteorFilterStartHour !== '' ? String(meteorFilterStartHour).padStart(2, '0') : '00';
+          const hEnd = meteorFilterEndHour !== '' ? String(meteorFilterEndHour).padStart(2, '0') : '24';
+          fileTag = `${dClean}_${hStart}-${hEnd}`;
+        }
         const a = document.createElement('a');
         a.href = url;
-        a.download = `meteor_hro_digest_${dateTag}_${details.length}events.gif`;
+        a.download = `meteor_hro_digest_${fileTag}_${details.length}events.gif`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-        if (text) text.textContent = `保存完了 (${Math.round(bytes.length / 1024)} KB · ${details.length}件)`;
+        const sizeStr = bytes.length >= 1024 * 1024
+          ? `${(bytes.length / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.round(bytes.length / 1024)} KB`;
+        if (text) text.textContent = `保存完了 (${sizeStr} · ${details.length}件 · ${gw}×${gh})`;
       } catch (err) {
         if (text) text.textContent = `生成エラー: ${err.message}`;
       } finally {
         if (btn) btn.disabled = false;
+        if (cancelBtn) cancelBtn.style.display = 'none';
       }
     }
     // =========================================================================
@@ -13994,14 +14481,134 @@ def _list_s3_keys_paginated(s3_client, bucket: str, prefix: str) -> List[Dict[st
     return items
 
 
+_METEOR_KEY_TS_RE = re.compile(r"_(\d{8})_(\d{6})(?:_\d+)?\.json$")
+
+
+def _extract_meteor_event_dt_jst(item: Dict[str, Any]) -> Optional[datetime]:
+    """S3 イベントキー名または LastModified から JST の日時を抽出する。"""
+    jst_tz = timezone(timedelta(hours=9))
+    key = str(item.get("Key") or "")
+    m = _METEOR_KEY_TS_RE.search(key)
+    if m:
+        try:
+            dt_utc = datetime.strptime(f"{m.group(1)}_{m.group(2)}", "%Y%m%d_%H%M%S").replace(tzinfo=timezone.utc)
+            return dt_utc.astimezone(jst_tz)
+        except Exception:
+            pass
+    lm = item.get("LastModified")
+    if isinstance(lm, datetime):
+        if lm.tzinfo is None:
+            lm = lm.replace(tzinfo=timezone.utc)
+        return lm.astimezone(jst_tz)
+    if isinstance(lm, str) and lm:
+        try:
+            dt_utc = datetime.fromisoformat(lm.replace("Z", "+00:00"))
+            if dt_utc.tzinfo is None:
+                dt_utc = dt_utc.replace(tzinfo=timezone.utc)
+            return dt_utc.astimezone(jst_tz)
+        except Exception:
+            pass
+    return None
+
+
+def _build_meteor_recommended_sets(
+    hourly_counts: Dict[tuple, int],
+    max_sets: int = 5,
+) -> List[Dict[str, Any]]:
+    """JST の (date_jst, hour) ごとの件数から GIF 作成向けのおすすめ時間帯セットを抽出する。"""
+    if not hourly_counts:
+        return []
+
+    by_date: Dict[str, Dict[int, int]] = {}
+    for (d_str, hr), cnt in hourly_counts.items():
+        if cnt > 0:
+            by_date.setdefault(d_str, {})[hr] = cnt
+
+    candidates: List[Dict[str, Any]] = []
+    for d_str, hmap in by_date.items():
+        for h in range(24):
+            c1 = hmap.get(h, 0)
+            if c1 <= 0:
+                continue
+            # 1時間で十分多い時間帯(>=25件)は1時間枠を優先、少ない時間帯は連続2時間枠も候補化
+            if c1 >= 25:
+                candidates.append(
+                    {
+                        "date_jst": d_str,
+                        "start_hour": h,
+                        "end_hour": h + 1,
+                        "event_count": c1,
+                        "score": c1 * 1.15,
+                    }
+                )
+            else:
+                c2 = c1 + hmap.get(h + 1, 0) if h < 23 else c1
+                end_h = h + 2 if (h < 23 and hmap.get(h + 1, 0) > 0) else h + 1
+                candidates.append(
+                    {
+                        "date_jst": d_str,
+                        "start_hour": h,
+                        "end_hour": end_h,
+                        "event_count": c2 if end_h == h + 2 else c1,
+                        "score": float(c2 if end_h == h + 2 else c1),
+                    }
+                )
+
+    candidates.sort(key=lambda x: (x["score"], x["event_count"], x["date_jst"]), reverse=True)
+
+    selected: List[Dict[str, Any]] = []
+    for cand in candidates:
+        if len(selected) >= max_sets:
+            break
+        overlaps = any(
+            s["date_jst"] == cand["date_jst"]
+            and not (cand["end_hour"] <= s["start_hour"] or cand["start_hour"] >= s["end_hour"])
+            for s in selected
+        )
+        if overlaps:
+            continue
+
+        d_str = cand["date_jst"]
+        sh = cand["start_hour"]
+        eh = cand["end_hour"]
+        cnt = cand["event_count"]
+        short_date = d_str[5:].replace("-", "/") if len(d_str) == 10 else d_str
+        is_geminids_peak = d_str.endswith(("-12-13", "-12-14", "-12-15"))
+        if len(selected) == 0:
+            tag = "最多ピーク"
+        elif is_geminids_peak:
+            tag = "極大期"
+        else:
+            tag = "高密度"
+
+        selected.append(
+            {
+                "id": f"{d_str}_{sh:02d}_{eh:02d}",
+                "date_jst": d_str,
+                "start_hour": sh,
+                "end_hour": eh,
+                "event_count": cnt,
+                "recommended_gif_count": min(cnt, 60),
+                "label": f"{short_date} {sh:02d}:00–{eh:02d}:00",
+                "tag": tag,
+            }
+        )
+
+    return selected
+
+
 def fetch_meteor_observations(
     s3_client,
     bucket: str,
     event_limit: int = 120,
     summary_limit: int = 24,
+    date_jst: Optional[str] = None,
+    start_hour: Optional[int] = None,
+    end_hour: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     S3 の meteor/ 配下から流星イベント JSON および 10 分サマリ JSON を並列フェッチして集計。
+    date_jst / start_hour / end_hour 指定時は対象時間帯のみを絞り込んでフェッチする。
     """
     events_meta: List[Dict[str, Any]] = []
     latest_event: Optional[Dict[str, Any]] = None
@@ -14013,6 +14620,15 @@ def fetch_meteor_observations(
         "long_overdense": 0,
         "head_echo_candidate": 0,
     }
+    available_dates: List[Dict[str, Any]] = []
+    recommended_sets: List[Dict[str, Any]] = []
+    matched_total = 0
+
+    norm_date = date_jst.strip() if isinstance(date_jst, str) and date_jst.strip() else None
+    norm_start = max(0, min(23, int(start_hour))) if start_hour is not None else None
+    norm_end = max(1, min(24, int(end_hour))) if end_hour is not None else None
+    if norm_start is not None and norm_end is not None and norm_end <= norm_start:
+        norm_end = min(24, norm_start + 1)
 
     try:
         all_items = _list_s3_keys_paginated(s3_client, bucket, "meteor/")
@@ -14022,7 +14638,37 @@ def fetch_meteor_observations(
         event_items.sort(key=lambda x: x["LastModified"], reverse=True)
         summary_items.sort(key=lambda x: x["LastModified"], reverse=True)
 
-        selected_event_keys = [it["Key"] for it in event_items[:event_limit]]
+        # キー名/LastModified から全日程・時間帯の件数を軽量集計
+        date_counts: Dict[str, int] = {}
+        global_hourly_counts: Dict[tuple, int] = {}
+        filtered_event_items: List[Dict[str, Any]] = []
+        for it in event_items:
+            dt_jst = _extract_meteor_event_dt_jst(it)
+            if dt_jst is not None:
+                d_str = dt_jst.strftime("%Y-%m-%d")
+                h_int = dt_jst.hour
+                date_counts[d_str] = date_counts.get(d_str, 0) + 1
+                global_hourly_counts[(d_str, h_int)] = global_hourly_counts.get((d_str, h_int), 0) + 1
+            else:
+                d_str = None
+                h_int = None
+
+            if norm_date is not None and d_str != norm_date:
+                continue
+            if norm_start is not None and (h_int is None or h_int < norm_start):
+                continue
+            if norm_end is not None and (h_int is None or h_int >= norm_end):
+                continue
+            filtered_event_items.append(it)
+
+        available_dates = [
+            {"date_jst": d, "count": date_counts[d]}
+            for d in sorted(date_counts.keys(), reverse=True)
+        ]
+        recommended_sets = _build_meteor_recommended_sets(global_hourly_counts, max_sets=5)
+        matched_total = len(filtered_event_items)
+
+        selected_event_keys = [it["Key"] for it in filtered_event_items[:event_limit]]
         selected_summary_keys = [it["Key"] for it in summary_items[:summary_limit]]
 
         def fetch_json(key: str):
@@ -14115,6 +14761,16 @@ def fetch_meteor_observations(
         "latest_summary": latest_summary,
         "latest_event": latest_event,
         "events": events_meta,
+        "available_dates": available_dates,
+        "recommended_sets": recommended_sets,
+        "applied_filter": {
+            "date_jst": norm_date,
+            "start_hour": norm_start,
+            "end_hour": norm_end,
+            "event_limit": event_limit,
+            "matched_total": matched_total,
+            "truncated": matched_total > len(events_meta),
+        },
     }
 
 
@@ -14310,7 +14966,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/meteor-observations":
-            data = fetch_meteor_observations(s3_client, S3_BUCKET)
+            date_param = query.get("date", [None])[0]
+            start_h_raw = query.get("start_hour", [None])[0]
+            end_h_raw = query.get("end_hour", [None])[0]
+            limit_raw = query.get("limit", [None])[0]
+            start_h = int(start_h_raw) if start_h_raw is not None and start_h_raw.isdigit() else None
+            end_h = int(end_h_raw) if end_h_raw is not None and end_h_raw.isdigit() else None
+            default_limit = 300 if date_param else 120
+            req_limit = int(limit_raw) if limit_raw is not None and limit_raw.isdigit() else default_limit
+            req_limit = max(1, min(300, req_limit))
+            data = fetch_meteor_observations(
+                s3_client,
+                S3_BUCKET,
+                event_limit=req_limit,
+                date_jst=date_param,
+                start_hour=start_h,
+                end_hour=end_h,
+            )
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_bytes_response(200, "application/json; charset=utf-8", body, cache_control="no-cache")
             return
